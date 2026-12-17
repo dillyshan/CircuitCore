@@ -46,8 +46,8 @@ void loop() {
     Serial.println("OPEN OR DISCONNECTED");
   } else if (b<10 || c<10) {
     Serial.println("UNCERTAIN");
-  } else if (abs(a-b)<10 && abs(d-c)<10) {
-    Serial.println("LOW RESISTANCE");
+  } else if (abs(a-b)<2 && abs(d-c)<2) {
+    Serial.println("POSSIBLE JUMPER");
   } else {
     float forward = 10000.0f * (a-b) / b;
     float reverse = 10000.0f * (d-c) / c;

@@ -1,0 +1,11 @@
+capture,firmware,nominal_ohms,scans,mean_displayed_ohms,notes
+open.png,0.1,,6,,OPEN OR DISCONNECTED
+jumper.png,0.1,,9,,LOW RESISTANCE
+4700.png,0.1,4700,10,4700.7,
+3300.png,0.1,3300,15,3299.47,
+10000.png,0.1,10000,10,10101.2,
+100000.png,0.1,100000,13,100596.31,
+suspect100.png,0.1,,14,,456-518 unresolved
+retest100.png,0.1,100,14,,LOW RESISTANCE
+revised100.png,0.1.1,100,15,119,12 numeric and 3 uncertain
+revisedJumper.png,0.1.1,,11,,POSSIBLE JUMPER
