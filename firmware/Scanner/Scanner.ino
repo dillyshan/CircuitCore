@@ -1,63 +1,72 @@
-// CircuitCore v0.1 | Two-node scanner
-// Uno R3. Passive two-node fixture only. See hardware/first-test.md.
-const byte leftDrive = 2, rightDrive = 3;
+// CircuitCore V0.2
+// Four-node electrical scanner
 
-void releaseDrive(byte pin) {
-  digitalWrite(pin, LOW);
-  pinMode(pin, INPUT); // internal pull-up disabled
+const int drivePins[] = {2, 3, 4, 5};
+const int sensePins[] = {A0, A1, A2, A3};
+
+const int nodes = 4;
+int readings[4][4];
+
+void releaseAll() {
+  for (int i = 0; i < nodes; i++) {
+    digitalWrite(drivePins[i], LOW);
+    pinMode(drivePins[i], INPUT);
+  }
 }
 
-int averageADC(byte pin) {
-  analogRead(pin); // discard first conversion after channel change
-  int total = 0;
-  for (byte i = 0; i < 8; ++i) total += analogRead(pin);
-  return (total + 4) / 8;
-}
+int averageADC(int pin) {
+  long total = 0;
 
-void measure(byte drive, int &n1, int &n2) {
-  pinMode(drive, OUTPUT);
-  digitalWrite(drive, HIGH);
-  delay(5);
-  n1 = averageADC(A0);
-  n2 = averageADC(A1);
-  releaseDrive(drive);
+  analogRead(pin);
+
+  for (int i = 0; i < 16; i++) {
+    total += analogRead(pin);
+  }
+
+  return (total + 8) / 16;
 }
 
 void setup() {
-  releaseDrive(leftDrive);
-  releaseDrive(rightDrive);
   Serial.begin(115200);
-  Serial.println("D2_N1,D2_N2,D3_N1,D3_N2,result");
+  releaseAll();
+
+  Serial.println("CircuitCore V0.2");
 }
 
 void loop() {
-  int a, b, c, d;
-  measure(leftDrive, a, b);
-  measure(rightDrive, c, d);
-  Serial.print(a); Serial.print(',');
-  Serial.print(b); Serial.print(',');
-  Serial.print(c); Serial.print(',');
-  Serial.print(d); Serial.print(',');
-  // KCL predicts twice the driven count plus the received count near 1024.
-  if (abs(2*a+b-1024)>85 || abs(2*d+c-1024)>85 ||
-      abs(a-d)>35 || abs(b-c)>35 || b>a+10 || c>d+10) {
-    Serial.println("CHECK WIRING");
-  } else if (b<10 && c<10) {
-    Serial.println("OPEN OR DISCONNECTED");
-  } else if (b<10 || c<10) {
-    Serial.println("UNCERTAIN");
-  } else if (abs(a-b)<2 && abs(d-c)<2) {
-    Serial.println("POSSIBLE JUMPER");
-  } else {
-    float forward = 10000.0f * (a-b) / b;
-    float reverse = 10000.0f * (d-c) / c;
-    if (forward<=0 || reverse<=0 ||
-        abs(forward-reverse)>0.1f*(forward+reverse)) {
-      Serial.println("UNCERTAIN");
-    } else {
-      Serial.print((forward+reverse)/2, 0);
-      Serial.println(" ohms estimated");
+
+  for (int i = 0; i < nodes; i++) {
+
+    releaseAll();
+
+    pinMode(drivePins[i], OUTPUT);
+    digitalWrite(drivePins[i], HIGH);
+
+    delay(5);
+
+    for (int j = 0; j < nodes; j++) {
+      readings[i][j] = averageADC(sensePins[j]);
     }
+
+    releaseAll();
   }
-  delay(500);
+
+  Serial.println("---------------------------");
+  Serial.println("DRIVE\tN1\tN2\tN3\tN4");
+
+  for (int i = 0; i < nodes; i++) {
+
+    Serial.print("D");
+    Serial.print(drivePins[i]);
+    Serial.print("\t");
+
+    for (int j = 0; j < nodes; j++) {
+      Serial.print(readings[i][j]);
+      Serial.print("\t");
+    }
+
+    Serial.println();
+  }
+
+  delay(1000);
 }

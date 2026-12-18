@@ -1,0 +1,85 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CircuitCore · Four-node scanner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09151c;color:#ecf5f6;font:16px/1.5 system-ui}main{max-width:1100px;margin:auto;padding:3vw}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1,h2,p{margin:8px 0}h1{letter-spacing:-1px}span,small,#status{color:#62e6c3}small{font:bold 12px monospace;letter-spacing:1px}button{background:#19323f;color:white;border:1px solid #345160;border-radius:8px;padding:11px 16px;cursor:pointer;font:bold 14px system-ui}button:hover{border-color:#62e6c3}button:disabled{opacity:.4;cursor:default}#usb{background:#62e6c3;color:#09241f}section{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin:20px 0}article{padding:20px;border:1px solid #28414e;border-radius:16px;background:#10232e}svg{width:100%;background:radial-gradient(#25404d 1px,transparent 1px) 0 0/16px 16px}table{width:100%;text-align:center;font:15px/2 monospace;margin:14px 0}td{background:#193644;border-radius:4px}p,summary{color:#adc3cc}#warning{color:#ffcd83}#list div{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #28414e}summary{cursor:pointer}textarea{width:100%;background:#10232e;color:white;padding:10px} @media(max-width:760px){section{grid-template-columns:1fr}}
+</style>
+<main><header><h1>Circuit<span>Core</span> <small>V0.2.1</small></h1><button id=usb>Connect Arduino</button></header>
+<nav><button id=tri>Replay triangle</button><button id=chain>Replay two resistors</button><button id=blank>Replay empty</button></nav>
+<p id=status role=status>Offline · Connect your Uno or replay a saved bench scan.</p>
+<section><article><small>INFERRED SCHEMATIC</small><h2 id=title>Waiting for a scan</h2><svg id=diagram viewBox="0 0 480 380" aria-label="Equivalent resistor network"></svg><p id=warning></p></article>
+<article><small>MEASUREMENTS · ADC COUNTS</small><table id=raw></table><small>ESTIMATED BRANCHES</small><div id=list></div><p>Each node label includes its row on the white board. Crossing wires have no junction unless marked with a dot.</p></article></section>
+<details><summary>Paste a scan from Serial Monitor</summary><textarea rows=6 id=input placeholder="Paste one complete D2 through D5 table"></textarea><button id=parse>Read pasted scan</button></details>
+<p>Close Serial Monitor before connecting. USB serial · 115200 baud · Local processing only.</p>
+<details><summary>How to interpret the results</summary><p>For isolated, unpowered resistor networks only. The fit uses all 16 readings and assumes 10 kΩ drive and pull-down resistors. Each branch is the equivalent resistance between two monitored nodes after accounting for the other monitored paths. Parallel parts and hidden junctions may be indistinguishable. No safety or functional verification.</p><p>Provisional display range 1–47 kΩ. We flag borderline paths up to 100 kΩ and omit weaker paths. The cutoffs and residual checks are experimental. Shorts, nonlinear devices, bad contacts and changes mid-scan can invalidate the fit. Compare several steady scans. The saved examples are measured ADC tables from this project.</p></details></main>
+<script>
+const $=id=>document.getElementById(id),pairs=[[0,1],[1,2],[2,3],[3,0],[0,2],[1,3]],points=[[67,56],[413,56],[413,324],[67,324]];
+const samples={tri:[[508,0,0,0],[0,283,218,228],[0,220,302,214],[0,227,211,288]],chain:[[508,0,0,0],[0,329,212,144],[0,227,302,205],[0,141,187,342]],blank:[[508,0,0,0],[0,510,0,0],[0,0,518,0],[0,0,0,509]]};
+function fit(V){
+ // Each row is KCL for one sense node during one drive. Unknowns are 10k/R.
+ const A=V.flatMap((v,i)=>v.map((x,j)=>[...pairs.map(([a,b])=>((a===j)-(b===j))*(v[a]-v[b])),i===j?1024-2*x:-x]));
+ const M=pairs.map((_,i)=>A[0].map((_,j)=>A.reduce((s,r)=>s+r[i]*r[j],0)));
+ for(let i=0;i<6;i++){
+ let k=i;for(let j=i+1;j<6;j++)if(Math.abs(M[j][i])>Math.abs(M[k][i]))k=j;
+ [M[i],M[k]]=[M[k],M[i]];if(Math.abs(M[i][i])<1)return null;
+ M[i]=M[i].map(x=>x/M[i][i]);
+ for(let j=0;j<6;j++)if(i!==j)M[j]=M[j].map((x,t)=>x-M[j][i]*M[i][t]);
+ }
+ const g=M.map(r=>r[6]);
+ if(g.some(x=>!isFinite(x)||x<-.15||x>11)||A.some(r=>Math.abs(g.reduce((s,x,i)=>s+x*r[i],0)-r[6])>45))return null;
+ return g;
+}
+function draw(edges){
+ let s='',labels='';
+ for(const {a,b,r} of edges){
+ let [x,y]=points[a],[u,v]=points[b],L=Math.hypot(u-x,v-y),m=L*(Math.abs(a-b)===2?.32:.5);
+ const dx=(u-x)/L, dy=(v-y)/L;
+ // Draw in diagram coordinates so every path starts and ends on its node.
+ const path=[[x,y]];
+ for(const [t,h] of [[-27,0],[-22,-8],[-13,8],[-4,-8],[5,8],[14,-8],[23,8],[27,0]]){
+   path.push([x+dx*(m+t)-dy*h,y+dy*(m+t)+dx*h]);
+ }
+ path.push([u,v]);
+ s+='<polyline fill="none" stroke="#62e6c3" stroke-width="3" stroke-linejoin="round" points="'+path.map(p=>p.join(',')).join(' ')+'"/>';
+ let lx=x+dx*m,ly=y+dy*m;
+ if(x===u)lx+=x<200?57:-57;
+ else if(y===v)ly+=y<190?-22:22;
+ else {lx+=dx>0?-32:32;ly+=29}
+ labels+='<rect x="'+(lx-41)+'" y="'+(ly-13)+'" width="82" height="24" rx="5" fill="#10232e"/><text x="'+lx+'" y="'+(ly+4)+'">'+r.toFixed(2)+' kΩ</text>';
+ }
+ points.forEach(([x,y],i)=>{labels+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="#62e6c3"/><text x="'+x+'" y="'+(y+(y<100?-29:37))+'">N'+(i+1)+' · row '+(10+i*5)+'</text>'});
+ $('diagram').innerHTML=s+'<g text-anchor="middle" fill="#edfafa" font-family="monospace" font-size="14">'+labels+'</g>'
+}
+function show(V,source){
+ $('status').textContent=source;$('raw').innerHTML='<tr><th>Drive</th><th>N1</th><th>N2</th><th>N3</th><th>N4</th></tr>'+V.map((r,i)=>'<tr><th>D'+(i+2)+'</th>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+ let g=fit(V),edges=[];if(g)g.forEach((x,i)=>{if(x>=10/47)edges.push({a:pairs[i][0],b:pairs[i][1],r:10/x})});
+ let n=edges.length,active=new Set(edges.flatMap(e=>[e.a,e.b])).size;
+ $('title').textContent=!g?'Uncertain scan':n===3&&active===3?'Triangle (Δ)':n===2&&active===3?'Two-resistor chain':n===0?'No branches in range':n+' estimated branch'+(n===1?'':'es');
+ $('warning').textContent=!g?'Check the wiring, jumper links and resistor values.':g.some(x=>x>=.1&&x<10/47||x>10)?'Possible path outside the working range.':'';
+ $('list').innerHTML=edges.map(({a,b,r})=>'<div>N'+(a+1)+' ↔ N'+(b+1)+'<span>'+r.toFixed(3)+' kΩ</span></div>').join('')||'—';draw(edges)
+}
+draw([]);
+function frameParser(callback){
+ let rows=[];return line=>{
+ const m=line.trim().match(/^D([2-5])\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)$/);if(!m){if(line.trim())rows=[];return}
+ let i=+m[1]-2,v=m.slice(2).map(Number);if(i===0)rows=[];
+ if(rows.length!==i||v.some(x=>x>1023)){rows=[];return}
+ rows.push(v);if(rows.length===4){callback(rows);rows=[]}
+ }}
+for(const k in samples)$(k).onclick=()=>show(samples[k],'REPLAY · Saved '+$(k).textContent.slice(7)+' scan');
+$('parse').onclick=()=>{let ok=false;const read=frameParser(v=>{show(v,'PASTED · Last complete scan');ok=true});$('input').value.split('\n').forEach(read);if(!ok)$('status').textContent='Paste all four rows in order, starting with D2. Previous display retained.'};
+let reader,stop=false;
+$('usb').onclick=async()=>{
+ if(reader){stop=true;$('usb').disabled=true;await reader.cancel().catch(()=>{});return}
+ if(!navigator.serial){$('status').textContent='Serial unavailable here. Use desktop Chrome or paste a table.';return}
+ let port,timer,last=Date.now(),end='Disconnected · Display frozen';
+ const button=$('usb');button.disabled=true;
+ try{
+ port=await navigator.serial.requestPort();await port.open({baudRate:115200});reader=port.readable.getReader();stop=false;
+ for(let k of [...Object.keys(samples),'parse'])$(k).disabled=true;
+ button.textContent='Disconnect';button.disabled=false;$('status').textContent='Connected · Waiting for D2–D5. Previous display frozen.';
+ timer=setInterval(()=>{if(Date.now()-last>4500)$('status').textContent='No recent complete scan · Display frozen. Check V0.2 firmware.'},1000);
+ const read=frameParser(v=>{last=Date.now();show(v,'LIVE · '+new Date().toLocaleTimeString())}),decoder=new TextDecoder();let buf='';
+ while(!stop){let {done,value}=await reader.read();if(done)break;buf+=decoder.decode(value,{stream:true});let lines=buf.split('\n');buf=lines.pop().slice(-500);lines.forEach(read)}
+ }catch(e){end=e.name==='NotFoundError'?'No port selected.':'Serial error · Close Serial Monitor and retry. '+e.message}
+ finally{clearInterval(timer);if(reader)reader.releaseLock();reader=null;if(port)await port.close().catch(()=>{});$('status').textContent=end;button.textContent='Connect Arduino';button.disabled=false;for(let k of [...Object.keys(samples),'parse'])$(k).disabled=false}
+};
+</script></html>

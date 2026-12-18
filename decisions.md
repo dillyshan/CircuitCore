@@ -8,4 +8,10 @@
 | Compare raw counts and nominal parts | No digital multimeter available | A reference instrument is available |
 | Defer powered circuits | No external voltage protection | A separate protected front end is validated |
 
-Validation pending. Record anomalies, fixes and retests in the experiment log.
+Four-channel bench results are recorded in [the experiment log](experiments/v0.2.1/README.md). Independent calibration remains pending.
+
+## Four-channel revision
+
+- Extend ground from D15 to D40. Use C45–D50 for R10 after the original placement failed the baseline.
+- Keep raw scanning on the Uno and estimate equivalent branches locally in the browser.
+- Preserve warning captures alongside successful retests. Evaluate repeated insertions before applying calibration.

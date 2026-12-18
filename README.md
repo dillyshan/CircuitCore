@@ -1,34 +1,35 @@
 # CircuitCore
 
-A breadboard scanner for students learning to translate a schematic into physical connections. It measures the circuit first. A future comparison step will check that measured circuit against a separate reference.
+A four-node breadboard scanner that turns electrical measurements into a live resistor schematic. An Arduino Uno R3 probes the network, and a local browser dashboard estimates the connections without a camera or a reference schematic.
 
-**v0.1 · Two-node bench experiment · Hardware validation pending**
+![Live reconstruction of a three-resistor triangle](experiments/v0.2.1/triangle.webp)
 
-[Wiring and first test](hardware/first-test.md) · [Arduino sketch](firmware/Scanner/Scanner.ino) · [Bench log](experiments/results.csv) · [Design record](decisions.md)
+## Run the scanner
 
-## First research question
+1. Follow the [four-channel wiring guide](hardware/four-node.md). Use only loose resistors on an unpowered test board.
+2. Upload [Scanner.ino](firmware/Scanner/Scanner.ino) to the Uno. Close Serial Monitor.
+3. Open [CircuitCore.html](software/CircuitCore.html) from your local checkout in desktop Chrome. Select **Connect Arduino** and choose the Uno port. Look for **LIVE** and an advancing timestamp.
+4. For a hardware-free demonstration, choose **Replay triangle**, then **Replay two resistors** while disconnected. Replay uses recorded data.
 
-Can two monitored strips distinguish an open circuit, a jumper and a single resistor using the parts in two undergraduate circuits kits?
+## How it works
 
-Drive one node through 10 kΩ and leave the other drive pin floating with its internal pull-up off. Both nodes have 10 kΩ to ground. The receiving node has just two significant current paths. Applying Kirchhoff’s current law gives
+The scanner drives one node at a time through 10 kΩ and measures all four node voltages. A least-squares fit of Kirchhoff’s current law estimates six possible branch conductances from 16 ADC readings. The display shows an equivalent network. Two parallel resistors share one branch.
 
-**Rx = 10 kΩ × (driven ADC count / receiving ADC count − 1)**
+## Bench results
 
-Using a ratio removes the need to know the exact USB voltage. The sketch repeats the test in reverse. Agreement provides a consistency check. Both estimates can still share the same bias.
+| Test | Observed result |
+|---|---|
+| [Remove one triangle edge](experiments/v0.2.1/removal.webp) | Two branches remained. The indirect path was omitted. |
+| [Four-node chain](experiments/v0.2.1/chain-final.webp) | 2.164, 3.281 and 4.764 kΩ after reseating. An earlier scan deviated by up to 11.64%. |
+| [Star](experiments/v0.2.1/star.webp) | All three branches met at N3. |
+| [Parallel pair](experiments/v0.2.1/parallel.webp) | Two nominal 4.7 kΩ resistors appeared as one 2.379 kΩ branch. |
 
-## Evidence and limits
+See the [bench record and raw scans](experiments/v0.2.1/README.md), [design decisions](decisions.md) and [change history](CHANGELOG.md).
 
-- The counts in the guide are predictions. No physical measurements have been recorded.
-- Use only an isolated jumper or one loose resistor. Two parallel resistors can look like a single resistor. A low reading cannot prove a wire is present.
-- Nominal resistor values provide a comparison without a meter. Independent accuracy and calibration remain unverified.
-- Next steps are four-node scans, reconstruction of simple resistor networks, then a schematic view and reference comparison.
+## Limits
 
-## Development history
+The dashboard targets roughly 1–47 kΩ per equivalent branch. Thresholds are provisional. Contact variation, hidden junctions and resistor tolerances can affect the fit. Results compare against nominal values without independent meter calibration. The scanner cannot establish circuit safety or powered functionality.
 
-For each revision, commit the wiring changes, firmware, raw readings, failures and interpretation together. Keep the original readings when a fault is fixed. Use a new trial number for the retest.
+## Related work
 
-## Prior work
-
-- [CircuitSense](https://www.dgp.toronto.edu/~bryanw/pdf/circuitsense.pdf) explored insertion sensing and component recognition.
-- [Schematic-o-matic](https://github.com/nickbild/schematic-o-matic) maps breadboard connections to KiCad.
-- [Toastboard](https://toastboard.com/) demonstrates instrumented breadboard debugging.
+[CircuitSense](https://www.dgp.toronto.edu/~bryanw/pdf/circuitsense.pdf) explored component recognition, [Schematic-o-matic](https://github.com/nickbild/schematic-o-matic) maps connections to KiCad, and [Toastboard](https://toastboard.com/) explored instrumented breadboard debugging.
