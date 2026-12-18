@@ -1,12 +1,14 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CircuitCore · Four-node scanner</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#09151c;color:#ecf5f6;font:16px/1.5 system-ui}main{max-width:1100px;margin:auto;padding:3vw}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1,h2,p{margin:8px 0}h1{letter-spacing:-1px}span,small,#status{color:#62e6c3}small{font:bold 12px monospace;letter-spacing:1px}button{background:#19323f;color:white;border:1px solid #345160;border-radius:8px;padding:11px 16px;cursor:pointer;font:bold 14px system-ui}button:hover{border-color:#62e6c3}button:disabled{opacity:.4;cursor:default}#usb{background:#62e6c3;color:#09241f}section{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin:20px 0}article{padding:20px;border:1px solid #28414e;border-radius:16px;background:#10232e}svg{width:100%;background:radial-gradient(#25404d 1px,transparent 1px) 0 0/16px 16px}table{width:100%;text-align:center;font:15px/2 monospace;margin:14px 0}td{background:#193644;border-radius:4px}p,summary{color:#adc3cc}#warning{color:#ffcd83}#list div{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #28414e}summary{cursor:pointer}textarea{width:100%;background:#10232e;color:white;padding:10px} @media(max-width:760px){section{grid-template-columns:1fr}}
-</style>
-<main><header><h1>Circuit<span>Core</span> <small>V0.2.1</small></h1><button id=usb>Connect Arduino</button></header>
-<nav><button id=tri>Replay triangle</button><button id=chain>Replay two resistors</button><button id=blank>Replay empty</button></nav>
+#history div{padding:9px 0;border-top:1px solid #345160}#history small{margin-right:10px}#memory{font-size:19px;font-weight:600;color:#62e6c3}article+details{margin-top:16px}</style>
+<main><header><h1>Circuit<span>Core</span> <small>V0.3</small></h1><button id=usb>Connect Arduino</button></header>
+<nav><button id=tri>Replay triangle</button><button id=chain>Replay two resistors</button><button id=blank>Replay empty</button><button id=demo>Replay parallel change</button></nav>
 <p id=status role=status>Offline · Connect your Uno or replay a saved bench scan.</p>
-<section><article><small>INFERRED SCHEMATIC</small><h2 id=title>Waiting for a scan</h2><svg id=diagram viewBox="0 0 480 380" aria-label="Equivalent resistor network"></svg><p id=warning></p></article>
-<article><small>MEASUREMENTS · ADC COUNTS</small><table id=raw></table><small>ESTIMATED BRANCHES</small><div id=list></div><p>Each node label includes its row on the white board. Crossing wires have no junction unless marked with a dot.</p></article></section>
+<div id=memory role=status></div><section><article><small>INFERRED SCHEMATIC</small><h2 id=title>Waiting for a scan</h2><svg id=diagram viewBox="0 0 480 380" aria-label="Equivalent resistor network"></svg><p id=warning></p></article>
+<article><small>MEASUREMENTS · ADC COUNTS</small><table id=raw></table><small>ESTIMATED BRANCHES</small><div id=list></div><p>Each node label includes its row on the white board. Crossing wires have no junction unless marked with a dot.</p></article></section><article><header><small>CIRCUIT MEMORY · NEWEST FIRST</small><nav><button id=save>Export log</button><button id=reset>Reset memory</button></nav></header>
+<p>Change one resistor at a time. Wait for three stable scans between changes.</p><div id=history></div>
+<details><summary>What can memory tell me?</summary><p>The diagram always shows equivalent branches. The log estimates a single added or removed resistance from the change in conductance. A replacement or a contact change can look identical. Components already present at startup cannot be separated.</p><p>Three scans must agree within four ADC counts per cell. Changes at or below 18% of the larger conductance or 18 µS are ignored. Small additions can be missed. These thresholds are experimental. Export before resetting, reconnecting or reloading. Offline previews do not record live changes.</p></details></article>
 <details><summary>Paste a scan from Serial Monitor</summary><textarea rows=6 id=input placeholder="Paste one complete D2 through D5 table"></textarea><button id=parse>Read pasted scan</button></details>
 <p>Close Serial Monitor before connecting. USB serial · 115200 baud · Local processing only.</p>
 <details><summary>How to interpret the results</summary><p>For isolated, unpowered resistor networks only. The fit uses all 16 readings and assumes 10 kΩ drive and pull-down resistors. Each branch is the equivalent resistance between two monitored nodes after accounting for the other monitored paths. Parallel parts and hidden junctions may be indistinguishable. No safety or functional verification.</p><p>Provisional display range 1–47 kΩ. We flag borderline paths up to 100 kΩ and omit weaker paths. The cutoffs and residual checks are experimental. Shorts, nonlinear devices, bad contacts and changes mid-scan can invalidate the fit. Compare several steady scans. The saved examples are measured ADC tables from this project.</p></details></main>
@@ -64,22 +66,85 @@ function frameParser(callback){
  if(rows.length!==i||v.some(x=>x>1023)){rows=[];return}
  rows.push(v);if(rows.length===4){callback(rows);rows=[]}
  }}
-for(const k in samples)$(k).onclick=()=>show(samples[k],'REPLAY · Saved '+$(k).textContent.slice(7)+' scan');
-$('parse').onclick=()=>{let ok=false;const read=frameParser(v=>{show(v,'PASTED · Last complete scan');ok=true});$('input').value.split('\n').forEach(read);if(!ok)$('status').textContent='Paste all four rows in order, starting with D2. Previous display retained.'};
+for(const k in samples)$(k).onclick=()=>($('memory').textContent='Offline replay · log paused',show(samples[k],'REPLAY · Saved '+$(k).textContent.slice(7)+' scan'));
+$('parse').onclick=()=>{let ok=false;const read=frameParser(v=>{show(v,'PASTED · Last complete scan');ok=true;$('memory').textContent='Pasted scan · log paused'});$('input').value.split('\n').forEach(read);if(!ok)$('status').textContent='Paste all four rows in order, starting with D2. Previous display retained.'};
 let reader,stop=false;
+// Compare settled networks only. Conductance here is scaled by 10 kΩ.
+const starScan=[[282,138,183,125],[134,301,164,111],[200,183,244,166],[118,109,145,320]];
+const pairScan=[[278,133,177,144],[130,297,159,128],[194,178,237,192],[143,132,175,281]];
+let baseline=null,windowScans=[],events=[],mode='',lastGood=0;
+function resetMemory(kind){
+ mode=kind;baseline=null;windowScans=[];events=[];lastGood=0;
+ $('history').innerHTML='';$('memory').textContent='Waiting for three stable scans';$('save').disabled=true;
+}
+function note(message,values){
+ events.unshift({time:new Date().toISOString(),source:mode,message,adc:values});
+ $('history').innerHTML=events.slice(0,6).map(e=>'<div><small>'+new Date(e.time).toLocaleTimeString()+' · '+e.source+'</small> '+e.message+'</div>').join('');
+ $('save').disabled=false;
+}
+function remember(V){
+ const state=$('memory'),now=Date.now();
+ if(lastGood && now-lastGood>4500){baseline=null;windowScans=[];lastGood=0;note('Scan gap · new baseline required',null)}
+ const single=fit(V);
+ if(!single||single.some(x=>x>10||(x>=.1&&x<10/47))){
+ windowScans=[];state.textContent='Uncertain · comparison paused';return;
+ }
+ lastGood=now;
+ const row=V.flat();
+ if(windowScans.some(s=>s.some((x,i)=>Math.abs(row[i]-x)>4)))windowScans=[];
+ windowScans.push(row);
+ if(windowScans.length<3){state.textContent=(baseline?'Checking change':'Learning baseline')+' · '+windowScans.length+'/3';return}
+ const median=row.map((_,i)=>windowScans.map(s=>s[i]).sort((a,b)=>a-b)[1]);
+ windowScans.shift();
+ const g=fit([0,4,8,12].map(i=>median.slice(i,i+4)));
+ if(!g||g.some(x=>x>10||(x>=.1&&x<10/47))){state.textContent='Uncertain · comparison paused';return}
+ const current=g.map(x=>x>=10/47?x:0);
+ state.textContent='Monitoring · baseline ready';
+ if(!baseline){baseline=current;note('Baseline saved · '+current.filter(Boolean).length+' equivalent branches',median);return}
+ const changes=[];
+ current.forEach((x,i)=>{
+ const y=baseline[i],diff=x-y;
+ if(Math.abs(diff)<=Math.max(.18,.18*Math.max(x,y)))return;
+ const [a,b]=pairs[i];
+ changes.push({label:'N'+(a+1)+' ↔ N'+(b+1),x,y,diff,r:10/Math.abs(diff)});
+ });
+ if(!changes.length)return;
+ const fmt=g=>g?(10/g).toFixed(3)+' kΩ':'open / below threshold';
+ if(changes.length>1){
+ note('Multiple paths changed · possible move or several edits. '+changes.map(c=>c.label+' '+fmt(c.y)+' → '+fmt(c.x)).join(' · '),median)
+ }else{
+ const {label,x,y,diff,r}=changes[0];
+ const action=!y?'Branch appeared':!x?'Branch disappeared':diff>0?'Possible parallel addition':'Possible parallel removal';
+ note(label+' · '+action+' · '+(r>=1&&r<=47?'≈ '+r.toFixed(2)+' kΩ':'value uncertain')+'<br>'+fmt(y)+' → '+fmt(x),median)
+ }
+ baseline=current;
+}
+$('demo').onclick=()=>{
+ resetMemory('DEMO');
+ for(const V of [starScan,pairScan,starScan]){for(let i=0;i<3;i++)remember(V)}
+ show(starScan,'DEMO · Recorded star → parallel → star. Each frame repeated three times.');
+ $('memory').textContent='Demo complete · newest event first';
+};
+$('reset').onclick=()=>resetMemory(reader?'LIVE':'OFFLINE');
+$('save').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:'0.3',adcOrder:'D2 through D5, N1 through N4 per drive',events:[...events].reverse()},null,2)],{type:'application/json'}));
+ a.download='CircuitCore-history.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+resetMemory('OFFLINE');
+
 $('usb').onclick=async()=>{
  if(reader){stop=true;$('usb').disabled=true;await reader.cancel().catch(()=>{});return}
  if(!navigator.serial){$('status').textContent='Serial unavailable here. Use desktop Chrome or paste a table.';return}
  let port,timer,last=Date.now(),end='Disconnected · Display frozen';
  const button=$('usb');button.disabled=true;
  try{
- port=await navigator.serial.requestPort();await port.open({baudRate:115200});reader=port.readable.getReader();stop=false;
- for(let k of [...Object.keys(samples),'parse'])$(k).disabled=true;
+ port=await navigator.serial.requestPort();await port.open({baudRate:115200});reader=port.readable.getReader();stop=false;resetMemory("LIVE");
+ for(let k of [...Object.keys(samples),'parse','demo'])$(k).disabled=true;
  button.textContent='Disconnect';button.disabled=false;$('status').textContent='Connected · Waiting for D2–D5. Previous display frozen.';
- timer=setInterval(()=>{if(Date.now()-last>4500)$('status').textContent='No recent complete scan · Display frozen. Check V0.2 firmware.'},1000);
- const read=frameParser(v=>{last=Date.now();show(v,'LIVE · '+new Date().toLocaleTimeString())}),decoder=new TextDecoder();let buf='';
+ timer=setInterval(()=>{if(Date.now()-last>4500)$('memory').textContent=$('status').textContent='No recent complete scan · Display frozen. Check V0.2 firmware.'},1000);
+ const read=frameParser(v=>{last=Date.now();remember(v);show(v,'LIVE · '+new Date().toLocaleTimeString())}),decoder=new TextDecoder();let buf='';
  while(!stop){let {done,value}=await reader.read();if(done)break;buf+=decoder.decode(value,{stream:true});let lines=buf.split('\n');buf=lines.pop().slice(-500);lines.forEach(read)}
  }catch(e){end=e.name==='NotFoundError'?'No port selected.':'Serial error · Close Serial Monitor and retry. '+e.message}
- finally{clearInterval(timer);if(reader)reader.releaseLock();reader=null;if(port)await port.close().catch(()=>{});$('status').textContent=end;button.textContent='Connect Arduino';button.disabled=false;for(let k of [...Object.keys(samples),'parse'])$(k).disabled=false}
+ finally{clearInterval(timer);$('memory').textContent='Offline · log paused';if(reader)reader.releaseLock();reader=null;if(port)await port.close().catch(()=>{});$('status').textContent=end;button.textContent='Connect Arduino';button.disabled=false;for(let k of [...Object.keys(samples),'parse','demo'])$(k).disabled=false}
 };
 </script></html>

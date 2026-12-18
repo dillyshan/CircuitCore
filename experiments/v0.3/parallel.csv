@@ -1,0 +1,5 @@
+action,nominal_ohms,inferred_ohms,absolute_deviation_pct,evidence
+add,4700,4750,1.06,equal-in.webp
+remove,4700,4710,0.21,equal-out.webp
+add,2200,2240,1.82,event 2
+remove,2200,2230,1.36,event 3
