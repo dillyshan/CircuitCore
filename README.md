@@ -2,13 +2,21 @@
 
 **Does the breadboard match the schematic?** CircuitCore uses an Arduino Uno R3 to measure a four-node resistor network. A local browser dashboard draws the inferred circuit beside a reference, flags differences and suggests which breadboard rows to inspect.
 
-![CircuitCore v0.6 showing a wrong value on rows 10 and 15, a missing branch on rows 10 and 20 and an unexpected branch on rows 10 and 25](experiments/v0.6/screenshots/three-differences.webp)
+![CircuitCore identifies a possible misplaced 2.2 kΩ lead on row 15](experiments/v0.7/screenshots/lead-2200.webp)
 
-[Bench results](experiments/v0.6/README.md) · [Wiring guide](hardware/four-node.md) · [Comparison data](experiments/v0.6/branches.csv)
+## Can one misplaced lead explain two differences?
+
+On the bench, CircuitCore found 2.172 kΩ across rows 10 and 15. The schematic called for 2.2 kΩ across rows 10 and 20. Moving the lead from row 15 to row 20 cleared both differences. [See the corrected scan](experiments/v0.7/screenshots/corrected.webp).
+
+Open [CircuitCore-v0.7.html](software/CircuitCore-v0.7.html) locally and choose **Misplaced lead** to compare a recorded chain against a star. Switch **Reference** to **Three-resistor chain** to see why the same measurements match a different design.
+
+The guide checks for a shared row and compatible resistance. If several moves fit, it flags ambiguity. If none fit, it leaves the individual branch checks visible. Equivalent resistance cannot uniquely identify a physical part.
+
+[Five live checks and replay instructions](experiments/v0.7/README.md) · [Bench results](experiments/v0.6/README.md) · [Wiring guide](hardware/four-node.md) · [Comparison data](experiments/v0.6/branches.csv)
 
 ## Try the three-fault demo
 
-1. Download and extract the repository. Open [CircuitCore-v0.6.html](software/CircuitCore-v0.6.html) locally in desktop Chrome.
+1. Download and extract the repository. Open [CircuitCore-v0.7.html](software/CircuitCore-v0.7.html) locally in desktop Chrome.
 2. Under **Replay**, click **Three faults**. The dashboard loads the measured voltages and reference from the [final bench capture](experiments/v0.6/exports/three-differences.json) at 10% tolerance.
 3. Select **Edit reference**. Change N1 ↔ N2 to **2.2**, set N4 ↔ N1 to **6.2**, and clear N1 ↔ N3. Leave the other fields unchanged. Click **Apply reference**.
 
@@ -49,6 +57,7 @@ Single-part mode also samples the early voltage decay and checks conduction in b
 
 ## Project records
 
+- [v0.7 · Lead placement and ambiguity checks](experiments/v0.7/README.md)
 - [v0.6 · Reference comparison, live captures and automated browser tests](experiments/v0.6/README.md)
 - [v0.5 · Diode polarity and combined identification](experiments/v0.5/README.md)
 - [v0.4 · Single-component identification](experiments/v0.4/README.md)
