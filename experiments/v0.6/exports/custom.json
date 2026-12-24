@@ -1,0 +1,72 @@
+{
+  "version": "0.6",
+  "source": "LIVE · 6:11:35 PM",
+  "receivedAt": "2026-12-24T23:11:35.517Z",
+  "reference": "Custom",
+  "tolerancePercent": 10,
+  "adc": [
+    [
+      260,
+      189,
+      146,
+      154
+    ],
+    [
+      192,
+      251,
+      173,
+      142
+    ],
+    [
+      149,
+      175,
+      270,
+      172
+    ],
+    [
+      150,
+      138,
+      164,
+      279
+    ]
+  ],
+  "results": [
+    {
+      "pair": "N1 ↔ N2",
+      "expectedKOhm": 2.2,
+      "measuredKOhm": 2.1492538706624322,
+      "state": "Match"
+    },
+    {
+      "pair": "N2 ↔ N3",
+      "expectedKOhm": 3.3,
+      "measuredKOhm": 3.236404275194243,
+      "state": "Match"
+    },
+    {
+      "pair": "N3 ↔ N4",
+      "expectedKOhm": 4.7,
+      "measuredKOhm": 4.729395770725636,
+      "state": "Match"
+    },
+    {
+      "pair": "N4 ↔ N1",
+      "expectedKOhm": 6.2,
+      "measuredKOhm": 6.0851411315345745,
+      "state": "Match"
+    },
+    {
+      "pair": "N1 ↔ N3",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N2 ↔ N4",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    }
+  ],
+  "suggestions": []
+}

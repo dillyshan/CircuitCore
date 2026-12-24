@@ -1,0 +1,74 @@
+{
+  "version": "0.6",
+  "source": "LIVE · 6:10:53 PM",
+  "receivedAt": "2026-12-24T23:10:53.241Z",
+  "reference": "Three-resistor chain",
+  "tolerancePercent": 10,
+  "adc": [
+    [
+      260,
+      189,
+      146,
+      154
+    ],
+    [
+      191,
+      252,
+      173,
+      142
+    ],
+    [
+      149,
+      175,
+      270,
+      172
+    ],
+    [
+      150,
+      137,
+      164,
+      279
+    ]
+  ],
+  "results": [
+    {
+      "pair": "N1 ↔ N2",
+      "expectedKOhm": 2.2,
+      "measuredKOhm": 2.1953606830230163,
+      "state": "Match"
+    },
+    {
+      "pair": "N2 ↔ N3",
+      "expectedKOhm": 3.3,
+      "measuredKOhm": 3.285807963577532,
+      "state": "Match"
+    },
+    {
+      "pair": "N3 ↔ N4",
+      "expectedKOhm": 4.7,
+      "measuredKOhm": 4.692145317280534,
+      "state": "Match"
+    },
+    {
+      "pair": "N4 ↔ N1",
+      "expectedKOhm": null,
+      "measuredKOhm": 5.961789229111162,
+      "state": "Unexpected"
+    },
+    {
+      "pair": "N1 ↔ N3",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N2 ↔ N4",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    }
+  ],
+  "suggestions": [
+    "Inspect rows 10 and 25 for an extra connection or parallel path."
+  ]
+}

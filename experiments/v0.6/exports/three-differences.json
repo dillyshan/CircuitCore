@@ -1,0 +1,76 @@
+{
+  "version": "0.6",
+  "source": "LIVE · 6:12:53 PM",
+  "receivedAt": "2026-12-24T23:12:53.729Z",
+  "reference": "Custom",
+  "tolerancePercent": 10,
+  "adc": [
+    [
+      260,
+      189,
+      146,
+      154
+    ],
+    [
+      191,
+      251,
+      173,
+      142
+    ],
+    [
+      149,
+      175,
+      270,
+      172
+    ],
+    [
+      150,
+      138,
+      164,
+      279
+    ]
+  ],
+  "results": [
+    {
+      "pair": "N1 ↔ N2",
+      "expectedKOhm": 4.7,
+      "measuredKOhm": 2.171860357843993,
+      "state": "Wrong value"
+    },
+    {
+      "pair": "N2 ↔ N3",
+      "expectedKOhm": 3.3,
+      "measuredKOhm": 3.257537313822012,
+      "state": "Match"
+    },
+    {
+      "pair": "N3 ↔ N4",
+      "expectedKOhm": 4.7,
+      "measuredKOhm": 4.736205284379082,
+      "state": "Match"
+    },
+    {
+      "pair": "N4 ↔ N1",
+      "expectedKOhm": null,
+      "measuredKOhm": 6.06642077526863,
+      "state": "Unexpected"
+    },
+    {
+      "pair": "N1 ↔ N3",
+      "expectedKOhm": 2.2,
+      "measuredKOhm": null,
+      "state": "Missing"
+    },
+    {
+      "pair": "N2 ↔ N4",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    }
+  ],
+  "suggestions": [
+    "Check rows 10 and 15 for a 4.7 kΩ resistor, loose contact or parallel path.",
+    "Inspect rows 10 and 25 for an extra connection or parallel path.",
+    "Check for a 2.2 kΩ resistor between rows 10 and 20 and reseat both leads."
+  ]
+}

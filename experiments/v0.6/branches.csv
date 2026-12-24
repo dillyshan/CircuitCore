@@ -1,0 +1,25 @@
+capture,received_utc,reference,tolerance_pct,pair,expected_kohm,measured_kohm,state
+missing,2026-12-24T06:16:22.011Z,Three-resistor chain,10,N1 ↔ N2,2.2,2.1709694658037297,Match
+missing,2026-12-24T06:16:22.011Z,Three-resistor chain,10,N2 ↔ N3,3.3,,Missing
+missing,2026-12-24T06:16:22.011Z,Three-resistor chain,10,N3 ↔ N4,4.7,4.700249014442101,Match
+missing,2026-12-24T06:16:22.011Z,Three-resistor chain,10,N4 ↔ N1,,,Open
+missing,2026-12-24T06:16:22.011Z,Three-resistor chain,10,N1 ↔ N3,,,Open
+missing,2026-12-24T06:16:22.011Z,Three-resistor chain,10,N2 ↔ N4,,,Open
+unexpected,2026-12-24T23:10:53.241Z,Three-resistor chain,10,N1 ↔ N2,2.2,2.1953606830230163,Match
+unexpected,2026-12-24T23:10:53.241Z,Three-resistor chain,10,N2 ↔ N3,3.3,3.285807963577532,Match
+unexpected,2026-12-24T23:10:53.241Z,Three-resistor chain,10,N3 ↔ N4,4.7,4.692145317280534,Match
+unexpected,2026-12-24T23:10:53.241Z,Three-resistor chain,10,N4 ↔ N1,,5.961789229111162,Unexpected
+unexpected,2026-12-24T23:10:53.241Z,Three-resistor chain,10,N1 ↔ N3,,,Open
+unexpected,2026-12-24T23:10:53.241Z,Three-resistor chain,10,N2 ↔ N4,,,Open
+custom,2026-12-24T23:11:35.517Z,Custom,10,N1 ↔ N2,2.2,2.1492538706624322,Match
+custom,2026-12-24T23:11:35.517Z,Custom,10,N2 ↔ N3,3.3,3.236404275194243,Match
+custom,2026-12-24T23:11:35.517Z,Custom,10,N3 ↔ N4,4.7,4.729395770725636,Match
+custom,2026-12-24T23:11:35.517Z,Custom,10,N4 ↔ N1,6.2,6.0851411315345745,Match
+custom,2026-12-24T23:11:35.517Z,Custom,10,N1 ↔ N3,,,Open
+custom,2026-12-24T23:11:35.517Z,Custom,10,N2 ↔ N4,,,Open
+three-differences,2026-12-24T23:12:53.729Z,Custom,10,N1 ↔ N2,4.7,2.171860357843993,Wrong value
+three-differences,2026-12-24T23:12:53.729Z,Custom,10,N2 ↔ N3,3.3,3.257537313822012,Match
+three-differences,2026-12-24T23:12:53.729Z,Custom,10,N3 ↔ N4,4.7,4.736205284379082,Match
+three-differences,2026-12-24T23:12:53.729Z,Custom,10,N4 ↔ N1,,6.06642077526863,Unexpected
+three-differences,2026-12-24T23:12:53.729Z,Custom,10,N1 ↔ N3,2.2,,Missing
+three-differences,2026-12-24T23:12:53.729Z,Custom,10,N2 ↔ N4,,,Open

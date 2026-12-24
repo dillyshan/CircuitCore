@@ -1,0 +1,74 @@
+{
+  "version": "0.6",
+  "source": "LIVE · 1:16:22 AM",
+  "receivedAt": "2026-12-24T06:16:22.011Z",
+  "reference": "Three-resistor chain",
+  "tolerancePercent": 10,
+  "adc": [
+    [
+      360,
+      295,
+      0,
+      0
+    ],
+    [
+      295,
+      360,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      387,
+      263
+    ],
+    [
+      0,
+      0,
+      258,
+      378
+    ]
+  ],
+  "results": [
+    {
+      "pair": "N1 ↔ N2",
+      "expectedKOhm": 2.2,
+      "measuredKOhm": 2.1709694658037297,
+      "state": "Match"
+    },
+    {
+      "pair": "N2 ↔ N3",
+      "expectedKOhm": 3.3,
+      "measuredKOhm": null,
+      "state": "Missing"
+    },
+    {
+      "pair": "N3 ↔ N4",
+      "expectedKOhm": 4.7,
+      "measuredKOhm": 4.700249014442101,
+      "state": "Match"
+    },
+    {
+      "pair": "N4 ↔ N1",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N1 ↔ N3",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N2 ↔ N4",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    }
+  ],
+  "suggestions": [
+    "Check for a 3.3 kΩ resistor between rows 15 and 20 and reseat both leads."
+  ]
+}
