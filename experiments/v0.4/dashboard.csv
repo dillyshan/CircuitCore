@@ -1,0 +1,5 @@
+date_local,time_local,event,logged_type,logged_value,unit,display_time_local,display_value,A,B,V1,V2,source
+2026-12-23,23:55:46,baseline,resistor,6.22,kOhm,23:55:49,6.22,350,156,157,157,baseline.webp
+2026-12-23,23:58:08,replacement,capacitor,10.70,nF,23:58:09,10.70,508,0,204,69,swap.webp
+2026-12-23,23:59:12,removal,empty,,,23:59:35,,508,0,0,0,removal.webp
+2026-12-24,00:00:35,insertion,capacitor,791.55,nF,00:00:42,804.89,508,0,253,87,insertion.webp

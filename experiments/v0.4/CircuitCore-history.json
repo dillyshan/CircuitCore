@@ -1,0 +1,50 @@
+{
+  "version": "0.4",
+  "adcOrder": "Component: A B V1 V2. Network: D2 through D5, N1 through N4 per drive",
+  "events": [
+    {
+      "time": "2026-12-24T04:55:46.317Z",
+      "source": "LIVE",
+      "message": "N1 ↔ N2 · Baseline · Resistor 6.22 kΩ",
+      "adc": [
+        350,
+        156,
+        158,
+        155
+      ]
+    },
+    {
+      "time": "2026-12-24T04:58:08.134Z",
+      "source": "LIVE",
+      "message": "N1 ↔ N2 · Resistor 6.22 kΩ → Capacitor 10.70 nF",
+      "adc": [
+        508,
+        0,
+        204,
+        69
+      ]
+    },
+    {
+      "time": "2026-12-24T04:59:12.156Z",
+      "source": "LIVE",
+      "message": "N1 ↔ N2 · Capacitor 10.70 nF → Empty",
+      "adc": [
+        508,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "time": "2026-12-24T05:00:35.766Z",
+      "source": "LIVE",
+      "message": "N1 ↔ N2 · Empty → Capacitor 791.55 nF",
+      "adc": [
+        508,
+        0,
+        255,
+        87
+      ]
+    }
+  ]
+}
