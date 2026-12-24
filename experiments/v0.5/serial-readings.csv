@@ -1,0 +1,47 @@
+source,row,label,value,unit
+serial/led-forward.webp,1,E10 to E15,1.72,V
+serial/led-forward.webp,2,E10 to E15,1.73,V
+serial/led-forward.webp,3,E10 to E15,1.73,V
+serial/led-forward.webp,4,E10 to E15,1.73,V
+serial/led-forward.webp,5,E10 to E15,1.73,V
+serial/led-forward.webp,6,E10 to E15,1.73,V
+serial/led-forward.webp,7,E10 to E15,1.73,V
+serial/led-forward.webp,8,E10 to E15,1.73,V
+serial/led-forward.webp,9,E10 to E15,1.73,V
+serial/led-reverse.webp,1,E15 to E10,1.72,V
+serial/led-reverse.webp,2,E15 to E10,1.73,V
+serial/led-reverse.webp,3,E15 to E10,1.73,V
+serial/led-reverse.webp,4,E15 to E10,1.73,V
+serial/led-reverse.webp,5,E15 to E10,1.73,V
+serial/led-reverse.webp,6,E15 to E10,1.73,V
+serial/led-reverse.webp,7,E15 to E10,1.73,V
+serial/r4700.webp,1,resistor,4.69,kOhm
+serial/r4700.webp,2,resistor,4.65,kOhm
+serial/r4700.webp,3,resistor,4.67,kOhm
+serial/r4700.webp,4,resistor,4.65,kOhm
+serial/r4700.webp,5,resistor,4.65,kOhm
+serial/c103.webp,1,capacitor,10.80,nF
+serial/c103.webp,2,capacitor,10.70,nF
+serial/c103.webp,3,capacitor,10.99,nF
+serial/c103.webp,4,capacitor,10.84,nF
+serial/c103.webp,5,capacitor,10.70,nF
+serial/c103.webp,6,capacitor,10.70,nF
+serial/c103.webp,7,capacitor,10.89,nF
+serial/c103.webp,8,capacitor,10.80,nF
+serial/c103.webp,9,capacitor,10.80,nF
+serial/c105.webp,1,capacitor,753.51,nF
+serial/c105.webp,2,capacitor,746.22,nF
+serial/c105.webp,3,capacitor,786.70,nF
+serial/c105.webp,4,capacitor,792.45,nF
+serial/c105.webp,5,capacitor,803.76,nF
+serial/c105.webp,6,capacitor,814.25,nF
+serial/c105.webp,7,capacitor,806.79,nF
+serial/c105.webp,8,capacitor,814.25,nF
+serial/c105.webp,9,capacitor,825.34,nF
+serial/c105.webp,10,capacitor,805.28,nF
+serial/c105.webp,11,capacitor,799.89,nF
+serial/empty.webp,1,empty,,
+serial/empty.webp,2,empty,,
+serial/empty.webp,3,empty,,
+serial/empty.webp,4,empty,,
+serial/empty.webp,5,empty,,

@@ -1,0 +1,150 @@
+{
+  "version": "0.5",
+  "adcOrder": "8 counts: LOW E10,E15 / D2 E10,E15 / D3 E10,E15 / V1,V2. 4 counts: A B V1 V2. Network: D2 through D5, N1 through N4 per drive",
+  "events": [
+    {
+      "time": "2026-12-24T05:51:46.175Z",
+      "source": "LIVE",
+      "message": "N1 ↔ N2 · Baseline · Empty",
+      "adc": [
+        0,
+        0,
+        508,
+        0,
+        0,
+        510,
+        1,
+        0
+      ]
+    },
+    {
+      "time": "2026-12-24T05:52:13.516Z",
+      "source": "LIVE",
+      "message": "N1 ↔ N2 · Empty → Diode E10 → E15 · 1.73 V",
+      "adc": [
+        0,
+        0,
+        430,
+        77,
+        0,
+        510,
+        78,
+        77
+      ],
+      "anode": "E10",
+      "cathode": "E15",
+      "forwardVolts": 1.73
+    },
+    {
+      "time": "2026-12-24T05:53:25.481Z",
+      "source": "LIVE",
+      "message": "N1 ↔ N2 · Diode E10 → E15 · 1.73 V → Empty",
+      "adc": [
+        0,
+        0,
+        508,
+        0,
+        0,
+        510,
+        1,
+        0
+      ]
+    },
+    {
+      "time": "2026-12-24T05:53:30.152Z",
+      "source": "LIVE",
+      "message": "N1 ↔ N2 · Empty → Diode E15 → E10 · 1.73 V",
+      "adc": [
+        0,
+        0,
+        508,
+        0,
+        77,
+        431,
+        0,
+        0
+      ],
+      "anode": "E15",
+      "cathode": "E10",
+      "forwardVolts": 1.73
+    },
+    {
+      "time": "2026-12-24T05:55:23.494Z",
+      "source": "LIVE",
+      "message": "N1 ↔ N2 · Polarity reversed · Diode E10 → E15 · 1.73 V",
+      "adc": [
+        0,
+        0,
+        430,
+        76,
+        0,
+        510,
+        77,
+        77
+      ],
+      "anode": "E10",
+      "cathode": "E15",
+      "forwardVolts": 1.73
+    },
+    {
+      "time": "2026-12-24T05:56:15.174Z",
+      "source": "LIVE",
+      "message": "N1 ↔ N2 · Diode E10 → E15 · 1.73 V → Empty",
+      "adc": [
+        0,
+        0,
+        508,
+        0,
+        0,
+        510,
+        0,
+        0
+      ]
+    },
+    {
+      "time": "2026-12-24T05:56:22.475Z",
+      "source": "LIVE",
+      "message": "N1 ↔ N2 · Empty → Resistor 4.70 kΩ",
+      "adc": [
+        0,
+        0,
+        334,
+        173,
+        172,
+        335,
+        173,
+        174
+      ]
+    },
+    {
+      "time": "2026-12-24T05:56:51.321Z",
+      "source": "LIVE",
+      "message": "N1 ↔ N2 · Resistor 4.70 kΩ → Empty",
+      "adc": [
+        0,
+        0,
+        508,
+        0,
+        0,
+        510,
+        1,
+        0
+      ]
+    },
+    {
+      "time": "2026-12-24T05:57:19.324Z",
+      "source": "LIVE",
+      "message": "N1 ↔ N2 · Empty → Capacitor 10.71 nF",
+      "adc": [
+        2,
+        1,
+        510,
+        0,
+        0,
+        510,
+        199,
+        68
+      ]
+    }
+  ]
+}
