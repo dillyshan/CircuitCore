@@ -1,0 +1,545 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CircuitCore v0.9.1 · Component and network scanner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09151c;color:#ecf5f6;font:16px/1.5 system-ui}main{max-width:1100px;margin:auto;padding:3vw}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1,h2,p{margin:8px 0}h1{letter-spacing:-1px}span,small,#status{color:#62e6c3}small{font:bold 12px monospace;letter-spacing:1px}button{background:#19323f;color:white;border:1px solid #345160;border-radius:8px;padding:11px 16px;cursor:pointer;font:bold 14px system-ui}button:hover{border-color:#62e6c3}button:disabled{opacity:.4;cursor:default}#usb{background:#62e6c3;color:#09241f}section{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin:20px 0}article{padding:20px;border:1px solid #28414e;border-radius:16px;background:#10232e}svg{width:100%;background:radial-gradient(#25404d 1px,transparent 1px) 0 0/16px 16px}table{width:100%;text-align:center;font:15px/2 monospace;margin:14px 0}td{background:#193644;border-radius:4px}p,summary{color:#adc3cc}#warning{color:#ffcd83}#list div{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #28414e}summary{cursor:pointer}textarea{width:100%;background:#10232e;color:white;padding:10px} @media(max-width:760px){section{grid-template-columns:1fr}}
+#history div{padding:9px 0;border-top:1px solid #345160}#history small{margin-right:10px}#memory{font-size:19px;font-weight:600;color:#62e6c3}article+details{margin-top:16px}
+article{min-width:0}#value{font:600 clamp(24px,3vw,38px) system-ui;letter-spacing:-1px;margin:4px 0 12px;color:#62e6c3}
+#examples{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+#examples small{width:94px}#examples button{font-size:13px;padding:7px 12px}
+#examples button[aria-pressed=true]{border-color:#62e6c3;color:#62e6c3}
+#examples div{width:100%;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#examples[hidden],[hidden]{display:none!important}#status{font:14px/1.6 monospace}
+#raw th{text-align:left;color:#adc3cc;font-weight:400;padding:0 6px}#raw td{min-width:32px}
+#diagram{display:block}#memory{font-size:16px}#guide{font-size:14px}
+details{margin:14px 0}button:focus-visible{outline:2px solid white}
+@media(max-width:600px){#examples small{width:100%}article{padding:14px}#raw{font-size:13px}#raw td{min-width:24px}h1{font-size:24px}}
+main{max-width:1160px;padding:18px 3vw}#guide,#status,#memory{font-size:14px}#examples{margin:6px 0}#examples summary{font-size:14px}#examples details{margin:0;width:100%}#examples details div{margin:7px 0}
+.bar{background:#10232e;border:1px solid #28414e;border-radius:12px;padding:12px 16px;margin-top:12px;justify-content:flex-start}
+.bar label{display:flex;align-items:center;gap:10px;color:#bed3da;font-size:14px}
+.bar button,#report{margin-left:auto;padding:9px 13px}select,#fields input{font:600 14px system-ui;color:#f2fbff;background:#0b1a24;border:1px solid #39596b;border-radius:7px;padding:9px}
+#fields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}#fields label{font-size:14px}#fields input{display:block;width:100%;margin-top:4px}#verdictbar{margin:12px 0}#verdict{font-size:21px;margin:0}#report{font-size:13px}
+section{margin:12px 0;gap:12px}section.net{grid-template-columns:repeat(2,minmax(0,1fr))}section.net article{padding:15px 18px}section.net h2{font-size:18px;margin:3px 0}section.net svg{max-height:310px}section.net #measures{grid-column:2;grid-row:2}
+#checktable{font:14px/1.4 system-ui;text-align:left;table-layout:fixed}#checktable td,#checktable th{padding:7px 4px;overflow-wrap:anywhere}#checktable th{color:#b6cbd4;font-weight:500}#checktable td{background:transparent;border-top:1px solid #28414e}#tips{font-size:14px;padding-left:20px;color:#cfdee4}#tips li{margin-bottom:6px}
+@media(max-width:760px){section.net{grid-template-columns:100%}section.net #measures{grid-column:auto;grid-row:auto}#fields{grid-template-columns:repeat(2,1fr)}.bar button,#report{margin-left:0}#checktable{font-size:12px}#checktable td{padding:6px 1px}#raw{font-size:12px}}
+#coach{border-left:4px solid #ffd082;padding:14px 18px}#coach h2{font-size:19px;margin:4px 0}#coach p{font-size:14px;margin:4px 0}#coach small{color:#ffd082}#route{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#route b{padding:6px 12px;border-radius:6px;background:#193644;font: bold 14px monospace}
+#lab{margin:12px 0;padding:16px}#lab p,#lab summary{font-size:14px}#lab details{margin:8px 0 0}#lab h2{font-size:19px;margin:0}#lab progress{width:100%;accent-color:#62e6c3}#lab table{font-size:13px;min-width:590px}#run9{background:#62e6c3;color:#09241f}.cards9{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cards9 div{background:#193644;padding:12px;border-radius:10px;font-size:13px}.cards9 strong{display:block;font-size:25px;color:#62e6c3}</style>
+<main><header><h1>Circuit<span>Core</span> <small>V0.9.1</small></h1><button id=usb>Connect Arduino</button></header>
+<p id=guide>Close Serial Monitor before connecting. Use ScannerV08.ino to compare six-node resistor networks. IdentifyV05 still works for single parts.</p>
+<nav id=examples aria-label="Offline examples"><div><small>BENCH</small><button id=blank>Empty scan</button><button id=case8>New pair</button><button id=case9>Mixed pair</button><button id=case10>Chain</button><button id=case11>Misplaced lead</button><button id=case12>Closed loop</button></div><div><small>SIMULATIONS</small><button id=newpair>N5 ↔ N6</button><button id=mixed>N4 ↔ N5</button><button id=full>Six-node chain</button><button id=leadDemo>Misplaced lead</button></div><details><summary>Single-part examples</summary><div><small>V0.5 TESTS</small><button id=fwd>LED · E10 → E15</button><button id=rev>LED · E15 → E10</button><button id=ohms>4.65 kΩ</button><button id=nano>10.80 nF</button><button id=micro>805 nF</button><button id=zero>Empty</button><button id=mixed>Uncertain</button></div><div><small>V0.4 TESTS</small><button id=res>6.19 kΩ</button><button id=cap>10.46 nF</button><button id=large>807 nF</button><button id=empty>Empty</button><button id=unc>Out of range</button></div>
+</details></nav>
+<p id=status role=status>OFFLINE · Select an example above to replay a bench reading.</p>
+<div id=memory role=status></div><div id="compare">
+<header class="bar">
+<label>Reference <select id="preset">
+<option value="clear">Empty board</option><option value="line">Three-resistor chain</option><option value="triangle">Triangle</option><option value="two">Two-resistor chain</option><option value="star">Star</option><option value="newpair">N5 ↔ N6 · 4.7 kΩ</option><option value="mixed">N4 ↔ N5 · 4.7 kΩ</option><option value="full">Six-node chain</option><option value="loop">Closed loop</option><option value="custom">Custom</option></select></label>
+<label>Tolerance <select id="tol"><option>5%</option><option selected>10%</option><option>15%</option><option>20%</option><option>25%</option></select></label>
+<button id="edit" aria-expanded="false">Edit reference</button>
+</header>
+<article id="editor" hidden><small>EXPECTED RESISTANCE · kΩ</small><p>Enter 1–47 kΩ per pair. Leave a pair blank for no direct branch. Values stay in this tab.</p><form id="targets"><div id="fields"></div><nav><button>Apply reference</button><button id="cancel" type="button">Cancel</button></nav></form></article>
+<article id="lab">
+<header><div><small>MEASUREMENT LAB · SIX CHANNELS</small><h2>Repeatability &amp; calibration</h2></div>
+<nav><button id="run9">Run 20 scans</button><button id="download9" disabled>Export study</button></nav></header>
+<p id="notice9" role="status">Choose a reference and connect the Uno. Keep the wiring fixed throughout the run.</p>
+<progress id="bar9" max="20" value="0" hidden></progress>
+<div id="stats9"></div>
+<details><summary id="base9">Empty-board profile</summary>
+<p>For a fresh profile, disconnect, unplug USB and remove test parts only. Reconnect with the six node leads in place, select Empty board and capture ten scans. This replaces the profile for this tab only.</p>
+<button id="cal9">Capture empty board</button>
+<p>For each channel the adjusted fit uses twice the empty diagonal count as the drive term, keeping the nominal sum of drive and pull-down conductances. This estimates divider imbalance. Absolute resistance scale still depends on the fixture. Reference values are used only to score the estimates.</p></details>
+</article>
+<header id="verdictbar"><h2 id="verdict" role="status"></h2><button id="report" disabled>Save comparison</button></header>
+<article id="coach" hidden><small>WIRING GUIDE · CHECK FIRST</small><h2 id="diagnosis"></h2><div id="route"></div><p id="why"></p><p>Disconnect and unplug USB before touching leads. Check one connection, then reconnect and scan again.</p></article>
+</div>
+<section id="panels"><article id="expected"><small>EXPECTED · REFERENCE</small><h2 id="refname"></h2><svg id="reference" viewBox="0 0 480 380" aria-label="Expected network"></svg></article><article><small id=scope>DETECTED · SCANNER</small><h2 id=title>Waiting for a scan</h2><svg id=diagram viewBox="0 0 480 380" aria-label="Equivalent resistor network"></svg><p id=warning></p></article>
+<article id="checks"><small>BRANCH COMPARISON</small><table id="checktable"></table><ul id="tips"></ul><p id="safety"></p></article><article id="measures" style="overflow:auto"><div id=value hidden></div><small>MEASUREMENTS · ADC COUNTS</small><table id=raw></table><small id=caption>ESTIMATED BRANCHES</small><div id=list></div><p id=hint>Each node label includes its row on the white board. Crossing wires have no junction unless marked with a dot.</p></article></section><article><header><small>CIRCUIT MEMORY · NEWEST FIRST</small><nav><button id=save>Export log</button><button id=reset>Reset memory</button></nav></header>
+<p id=instructions>Live changes are logged after three consistent scans. Disconnect USB before changing parts.</p><div id=history></div>
+<details><summary>What can memory tell me?</summary><p>IdentifyV05 logs polarity reversals even when the voltage stays the same. A diode-like response alone cannot determine LED type or colour. Single-part mode compares one part across E10 and E15. Empty means no measurable response. A disconnected lead can look empty. The log compares stable readings across reconnects and records value changes above 18%. Network mode shows equivalent branches. The log estimates a single added or removed resistance from the change in conductance. A replacement or a contact change can look identical. Components already present at startup cannot be separated.</p><p>Three scans must agree within four ADC counts per cell. Changes at or below 18% of the larger conductance or 18 µS are ignored. Small additions can be missed. These thresholds are experimental. Export before resetting or reloading. Network comparisons restart on reconnect.</p></details></article>
+<details><summary>Paste a scan from Serial Monitor</summary><textarea rows=6 id=input placeholder="Paste an IdentifyV05 or AutoIdentify line or a complete D2 through D7 table"></textarea><button id=parse>Read pasted scan</button></details>
+<p>Close Serial Monitor before connecting. USB serial · 115200 baud · Local processing only.</p>
+<details><summary>How to interpret the results</summary><p>Use only the existing protected CircuitCore fixture, USB only. Unplug before changing parts. IdentifyV05.ino supports one ordinary two-lead LED, resistor or uncharged nonpolar ceramic capacitor across E10 and E15. The bar on the diode symbol marks the cathode. Voltage assumes a 5 V reference. The older AutoIdentify.ino tests one loose resistor or uncharged nonpolar capacitor between E10 and E15. Readings are estimates. ScannerV08.ino supports six-node resistor networks only. Changing firmware requires Arduino IDE. The fit uses 36 ADC counts with equal drive and pull-down values per channel (10 kΩ on N1–N4, 5.1 kΩ on N5–N6). Inactive outputs are held LOW. Each branch is the equivalent resistance between two monitored nodes after accounting for the other monitored paths. Parallel parts and hidden junctions may be indistinguishable. No safety or functional verification.</p><p>Provisional display range 1–47 kΩ. We flag borderline paths up to 100 kΩ and omit weaker paths. The cutoffs and residual checks are experimental. Shorts, nonlinear devices, bad contacts and changes mid-scan can invalidate the fit. Compare several steady scans. Comparison uses the median ADC counts of three steady live scans or one complete replay or pasted table. Tolerance is relative to the reference value. The 10% default is adjustable and is not a calibration guarantee. Save comparison exports the current comparison separately from circuit memory.</p></details></main>
+<script>
+const $=id=>document.getElementById(id),pairs=[[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3], [4, 5], [3, 4], [5, 0], [0, 4], [1, 4], [2, 4], [1, 5], [2, 5], [3, 5]],points=[[144,54],[336,54],[414,190],[336,326],[144,326],[66,190]];
+const samples={"blank": [[508, 0, 0, 0, 0, 0], [0, 510, 0, 0, 0, 0], [0, 0, 518, 0, 0, 0], [0, 0, 0, 508, 0, 0], [0, 0, 0, 0, 509, 0], [0, 0, 0, 0, 0, 509]], "newpair": [[512, 0, 0, 0, 0, 0], [0, 512, 0, 0, 0, 0], [0, 0, 512, 0, 0, 0], [0, 0, 0, 512, 0, 0], [0, 0, 0, 0, 379, 133], [0, 0, 0, 0, 133, 379]], "mixed": [[512, 0, 0, 0, 0, 0], [0, 512, 0, 0, 0, 0], [0, 0, 512, 0, 0, 0], [0, 0, 0, 303, 107, 0], [0, 0, 0, 209, 405, 0], [0, 0, 0, 0, 0, 512]], "full": [[255, 143, 67, 23, 8, 4], [143, 205, 97, 34, 11, 6], [67, 97, 205, 71, 24, 13], [23, 34, 71, 191, 64, 34], [15, 22, 47, 125, 264, 142], [8, 12, 25, 67, 142, 313]], "leadDemo": [[257, 145, 72, 37, 0, 0], [145, 209, 104, 54, 0, 0], [72, 104, 221, 114, 0, 0], [37, 54, 114, 307, 0, 0], [0, 0, 0, 0, 512, 0], [0, 0, 0, 0, 0, 512]]};
+function fit(V,emptyCounts=null){
+ if(V.length!==6||V.some((v,i)=>v.length!==6||v[i]<20||v[i]>550))return null;
+ // Each row is KCL for one sense node during one drive. Unknowns are 10k/R.
+ const A=V.flatMap((v,i)=>v.map((x,j)=>[...pairs.map(([a,b])=>((a===j)-(b===j))*(v[a]-v[b])),((i===j?(emptyCounts?2*emptyCounts[j]:1024):0)-2*x)*(j<4?1:10/5.1)]));
+ const M=pairs.map((_,i)=>A[0].map((_,j)=>A.reduce((s,r)=>s+r[i]*r[j],0)));
+ for(let i=0;i<15;i++){
+ let k=i;for(let j=i+1;j<15;j++)if(Math.abs(M[j][i])>Math.abs(M[k][i]))k=j;
+ [M[i],M[k]]=[M[k],M[i]];if(Math.abs(M[i][i])<1)return null;
+ M[i]=M[i].map(x=>x/M[i][i]);
+ for(let j=0;j<15;j++)if(i!==j)M[j]=M[j].map((x,t)=>x-M[j][i]*M[i][t]);
+ }
+ const g=M.map(r=>r[15]);
+ if(g.some(x=>!isFinite(x)||x<-.15||x>11)||A.some(r=>Math.abs(g.reduce((s,x,i)=>s+x*r[i],0)-r[15])>65))return null;
+ return g;
+}
+function draw(edges,id='diagram'){
+ let s='',labels='';
+ for(const {a,b,r,color='#62e6c3'} of edges){
+ let [x,y]=points[a],[u,v]=points[b],L=Math.hypot(u-x,v-y),m=L*(Math.abs(a-b)===2?.32:.5);
+ const dx=(u-x)/L, dy=(v-y)/L;
+ // Draw in diagram coordinates so every path starts and ends on its node.
+ const path=[[x,y]];
+ for(const [t,h] of [[-27,0],[-22,-8],[-13,8],[-4,-8],[5,8],[14,-8],[23,8],[27,0]]){
+   path.push([x+dx*(m+t)-dy*h,y+dy*(m+t)+dx*h]);
+ }
+ path.push([u,v]);
+ s+='<polyline fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round" points="'+path.map(p=>p.join(',')).join(' ')+'"/>';
+ let lx=x+dx*m,ly=y+dy*m;
+ if(Math.abs(a-b)===1&&y!==v||Math.abs(a-b)===5)lx+=lx<240?58:-58;else if(x===u)lx+=x<200?57:-57;
+ else if(y===v)ly+=y<190?-22:22;
+ else {lx+=dx>0?-32:32;ly+=29}
+ labels+='<rect x="'+(lx-41)+'" y="'+(ly-13)+'" width="82" height="24" rx="5" fill="#10232e"/><text x="'+lx+'" y="'+(ly+4)+'">'+r.toFixed(2)+' kΩ</text>';
+ }
+ points.forEach(([x,y],i)=>{labels+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="#62e6c3"/><text x="'+x+'" y="'+(y+(y<100?-29:y===190?-24:37))+'">N'+(i+1)+' · row '+(10+i*5)+'</text>'});
+ $(id).innerHTML=s+'<g text-anchor="middle" fill="#edfafa" font-family="monospace" font-size="14">'+labels+'</g>'
+}
+const templates={loop:[2.2,3.3,4.7,0,0,0,2.2,3.3,4.7],newpair:[0,0,0,0,0,0,4.7],mixed:[0,0,0,0,0,0,0,4.7],full:[2.2,3.3,4.7,0,0,0,2.2,3.3],clear:[],line:[2.2,3.3,4.7],two:[0,3.3,4.7],triangle:[0,3.3,4.7,0,0,2.2],star:[0,3.3,4.7,0,2.2]};
+const ink={Match:'#62e6c3',Missing:'#ff8d92',Unexpected:'#c2a5ff','Wrong value':'#ffd082',Open:'#90acba',Check:'#91c9ee'};
+const pairLabel=i=>pairs[i].map(x=>'N'+(x+1)).join(' ↔ ');
+const rowsFor=i=>pairs[i].map(x=>10+5*x).sort((a,b)=>a-b).join(' and ');
+let target=Array(15).fill(0),custom=target.slice(),lastTable=null,comparison=null,ready=false,origin='',stamp='';
+$('fields').innerHTML=pairs.map((pair,i)=>'<label>'+pairLabel(i)+' · rows '+rowsFor(i)+'<input id="r'+i+'" type="number" min="1" max="47" step="0.01" placeholder="Open"></label>').join('');
+function editTarget(open){
+ $('editor').hidden=!open;$('edit').setAttribute('aria-expanded',String(open));
+ if(open)target.forEach((r,i)=>$('r'+i).value=r||'');
+}
+$('edit').onclick=()=>editTarget($('editor').hidden);
+$('cancel').onclick=()=>editTarget(false);
+$('preset').onchange=()=>{
+ const id=$('preset').value;
+ target=id==='custom'?custom.slice():pairs.map((_,i)=>templates[id][i]||0);
+ editTarget(id==='custom');compare();
+};
+$('targets').onsubmit=e=>{
+ e.preventDefault();target=pairs.map((_,i)=>Number($('r'+i).value));custom=target.slice();
+ $('preset').value='custom';editTarget(false);compare();
+};
+$('tol').onchange=()=>compare();
+function networkLayout(on){
+ ['compare','expected','checks'].forEach(id=>$(id).hidden=!on);
+ $('panels').classList.toggle('net',on);
+}
+function snapshot(V,src,stable){
+ networkLayout(true);origin=src;ready=stable;lastTable=V;stamp=new Date().toISOString();compare();
+}
+// Match only branches involved in discrepancies. Multiple plausible pairings
+// suppress specific lead advice. Equivalent paths may involve several parts.
+function diagnose(results,limit){
+ const candidates=[];
+ results.forEach((src,i)=>{
+   if(!['Unexpected','Wrong value'].includes(src.state))return;
+   results.forEach((dst,j)=>{
+     if(i===j||!['Missing','Wrong value'].includes(dst.state))return;
+     if(Math.abs(src.measuredKOhm-dst.expectedKOhm)>limit*dst.expectedKOhm)return;
+     const common=pairs[i].find(n=>pairs[j].includes(n));
+     if(common===undefined)return;
+     const row=n=>10+5*n;
+     candidates.push({shared:row(common),from:row(pairs[i].find(n=>n!==common)),to:row(pairs[j].find(n=>n!==common)),measured:src.measuredKOhm,target:dst.expectedKOhm,occupied:dst.state==='Wrong value',replacement:src.expectedKOhm});
+   });
+ });
+ if(candidates.length>1)return {kind:'ambiguous',title:'Several lead placements fit this scan',why:'Compare each resistor with the reference before moving a lead. Equivalent resistance alone cannot identify the part.'};
+ if(!candidates.length)return null;
+ const c=candidates[0];
+ return {...c,kind:'possible-lead',title:'Possible misplaced lead on the '+c.target+' kΩ resistor',
+ why:'Rows '+c.shared+' and '+c.from+' measure '+c.measured.toFixed(2)+' kΩ. The reference puts '+c.target+' kΩ between rows '+c.shared+' and '+c.to+'. '+(c.occupied?'The destination already has a measured path. Inspect both branches before changing anything. ':'')+(c.replacement?'The original pair also needs '+c.replacement+' kΩ. ':'')+'Verify the resistor bands and trace both leads. Parallel paths can give the same reading.'};
+}
+function compare(){
+ const limit=parseFloat($('tol').value)/100;
+ const g=lastTable&&fit(lastTable);
+ const invalid=lastTable&&(!g||g.some(x=>x>10||(x>=.1&&x<10/47)));
+ const ok=ready&&g&&!invalid;
+ const want=[],have=[],tips=[],results=[];
+ const fmt=r=>r?r.toFixed(2):'—';
+ for(let i=0;i<15;i++){
+   const [a,b]=pairs[i],goal=target[i],seen=g&&g[i]>=10/47?10/g[i]:0;
+   let state='Check';
+   if(ok){
+     state=!goal?(seen?'Unexpected':'Open'):!seen?'Missing':Math.abs(seen-goal)<=goal*limit?'Match':'Wrong value';
+     const place='rows '+rowsFor(i);
+     if(state==='Missing')tips.push('Check for a '+goal+' kΩ resistor between '+place+' and reseat both leads.');
+     if(state==='Unexpected')tips.push('Inspect '+place+' for an extra connection or parallel path.');
+     if(state==='Wrong value')tips.push('Check '+place+' for a '+goal+' kΩ resistor, loose contact or parallel path.');
+   }
+   if(goal)want.push({a,b,r:goal,color:ink[state]});
+   if(seen)have.push({a,b,r:seen,color:ink[state]});
+   results.push({pair:pairLabel(i),expectedKOhm:goal||null,measuredKOhm:seen||null,state});
+ }
+ draw(want,'reference');draw(have);
+ $('refname').textContent=$('preset').selectedOptions[0].text;
+ $('title').textContent=!lastTable?'Waiting for a scan':invalid?'Check readings':!have.length?'No branches in range':have.length+' detected branch'+(have.length===1?'':'es');
+ $('verdict').textContent=!lastTable?'Ready for a six-node scan':invalid?'Uncertain scan · comparison paused':!ready?'Waiting for three consistent scans':tips.length?tips.length+' difference'+(tips.length>1?'s':'')+' to check':!want.length?'Empty board matches':'Network matches within '+$('tol').value;
+ $('verdict').style.color=ok&&!tips.length?ink.Match:invalid||tips.length?ink['Wrong value']:'#bed3da';
+ $('checktable').innerHTML='<tr><th>Pair</th><th>Target kΩ</th><th>Scan kΩ</th><th>Result</th></tr>'+results.map(x=>'<tr><td>'+x.pair+'</td><td>'+fmt(x.expectedKOhm)+'</td><td>'+fmt(x.measuredKOhm)+'</td><td style="color:'+ink[x.state]+'">'+(ok?x.state:'—')+'</td></tr>').join('');
+ $('tips').innerHTML=tips.map(t=>'<li>'+t+'</li>').join('');
+ $('safety').textContent=tips.length?'Disconnect and unplug USB before checking parts. Inspect one connection at a time.':'Only equivalent branches in the 1–47 kΩ working range are compared. An open reading can also mean poor contact.';
+ const guide=ok?diagnose(results,limit):null;
+ $('coach').hidden=!guide;
+ $('route').replaceChildren();
+ if(guide){
+   $('diagnosis').textContent=guide.title;
+   $('why').textContent=guide.why;
+   if(guide.kind==='possible-lead'){
+    for(const [label,row,color] of [['Shared',guide.shared,ink.Match],['Detected',guide.from,ink.Unexpected],['Expected',guide.to,ink['Wrong value']]]){
+     const tag=document.createElement('b');tag.textContent=label+' · row '+row;tag.style.color=color;$('route').append(tag);
+    }
+   }
+ }
+ $('report').disabled=!ok;
+ comparison=ok?{version:'0.9.1',fixtureKOhm:[10,10,10,10,5.1,5.1],source:origin,receivedAt:stamp,reference:$('refname').textContent,tolerancePercent:parseFloat($('tol').value),adc:lastTable,results,suggestions:tips,wiringGuide:guide}:null;
+}
+$('report').onclick=()=>{
+ if(!comparison)return;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(comparison,null,2)],{type:'application/json'}));
+ a.download='CircuitCore-comparison.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+
+const networkHint=$('hint').textContent;
+function show(V,source){
+ $('scope').textContent='DETECTED · SCANNER';$('caption').textContent='ESTIMATED BRANCHES';
+ $('hint').textContent=networkHint;$('value').hidden=true;
+ $('diagram').setAttribute('viewBox','0 0 480 380');$('diagram').setAttribute('aria-label','Equivalent resistor network');
+ $('status').textContent=source;$('raw').innerHTML='<tr><th>Drive</th><th>N1</th><th>N2</th><th>N3</th><th>N4</th><th>N5</th><th>N6</th></tr>'+V.map((r,i)=>'<tr><th>D'+(i+2)+'</th>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+ let g=fit(V),edges=[];if(g)g.forEach((x,i)=>{if(x>=10/47)edges.push({a:pairs[i][0],b:pairs[i][1],r:10/x})});
+ let n=edges.length,active=new Set(edges.flatMap(e=>[e.a,e.b])).size;
+ $('title').textContent=!g?'Uncertain scan':n===3&&active===3?'Triangle (Δ)':n===2&&active===3?'Two-resistor chain':n===0?'No branches in range':n+' estimated branch'+(n===1?'':'es');
+ $('warning').textContent=!g?'Check the wiring, jumper links and resistor values.':g.some(x=>x>=.1&&x<10/47||x>10)?'Possible path outside the working range.':'';
+ $('list').innerHTML=edges.map(({a,b,r})=>'<div>N'+(a+1)+' ↔ N'+(b+1)+'<span>'+r.toFixed(3)+' kΩ</span></div>').join('')||'—';draw(edges);
+ snapshot(V,source,!source.startsWith('LIVE'));
+}
+draw([]);
+function frameParser(callback){
+ let rows=[];return line=>{
+ const m=line.trim().match(/^D([2-7])\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)$/);if(!m){if(line.trim())rows=[];return}
+ let i=+m[1]-2,v=m.slice(2).map(Number);if(i===0)rows=[];
+ if(rows.length!==i||v.some(x=>x>1023)){rows=[];return}
+ rows.push(v);if(rows.length===6){callback(rows);rows=[]}
+ }}
+const bench={
+ fwd:'LOW=0,0 D2=430,77 D3=0,510 V1,V2=76,78 | DIODE-LIKE | Anode E10 | Cathode E15 | Vf ~ 1.73 V',
+ rev:'LOW=0,0 D2=508,0 D3=77,431 V1,V2=0,0 | DIODE-LIKE | Anode E15 | Cathode E10 | Vf ~ 1.73 V',
+ zero:'LOW=0,0 D2=508,0 D3=0,510 V1,V2=0,0 | EMPTY | no measurable response',
+ ohms:'LOW=0,0 D2=334,173 D3=173,334 V1,V2=172,173 | RESISTOR | 4.65 kOhm',
+ nano:'LOW=0,0 D2=508,0 D3=0,509 V1,V2=205,70 | CAPACITOR | 10.80 nF',
+ micro:'LOW=0,0 D2=508,0 D3=0,510 V1,V2=258,88 | CAPACITOR | 805.28 nF',
+ mixed:'LOW=0,0 D2=453,101 D3=22,534 V1,V2=101,100 | UNCERTAIN - mixed response',
+ res:'RESISTOR | 6.19 kOhm | A=349 B=156 V1=159 V2=155',
+ cap:'CAPACITOR | 10.46 nF | A=508 B=0 V1=203 V2=67',
+ large:'CAPACITOR | 807.38 nF | A=508 B=0 V1=253 V2=86',
+ empty:'EMPTY | no measurable response | A=508 B=0 V1=1 V2=0',
+ unc:'UNCERTAIN | resistance outside test range | A=259 B=248 V1=248 V2=248'
+};
+function streamParser(emit){
+ const network=frameParser(v=>emit('network',v));
+ return line=>{
+   network(line);
+   const row=line.trim().match(/^LOW=(\d+),(\d+)\s+D2=(\d+),(\d+)\s+D3=(\d+),(\d+)\s+V1,V2=(\d+),(\d+)\s*\|\s*(.+)$/);
+   if(row){
+     const adc=row.slice(1,9).map(Number),result=row[9];
+     if(adc.some(x=>x>1023))return;
+     const diode=result.match(/^DIODE-LIKE\s*\|\s*Anode (E10|E15)\s*\|\s*Cathode (E10|E15)\s*\|\s*Vf ~ (\d+\.\d+) V$/);
+     const part=result.match(/^(RESISTOR|CAPACITOR)\s*\|\s*(\d+\.\d+) (kOhm|nF)$/);
+     if(diode && diode[1]!==diode[2] && +diode[3]>0 && +diode[3]<=5)
+       emit('part',{type:'DIODE',anode:diode[1],cathode:diode[2],value:+diode[3],adc});
+     else if(part && (part[1]==='RESISTOR')===(part[3]==='kOhm') && +part[2]>0 && isFinite(+part[2]))
+       emit('part',{type:part[1],value:+part[2],adc});
+     else if(result==='EMPTY | no measurable response')emit('part',{type:'EMPTY',value:0,adc});
+     else if(result.startsWith('UNCERTAIN - '))emit('part',{type:'UNCERTAIN',desc:result.slice(12),value:0,adc});
+     return;
+   }
+   const m=line.trim().match(/^(RESISTOR|CAPACITOR|EMPTY|UNCERTAIN)\s*\|\s*([^|]+?)\s*\|\s*A=(\d+)\s+B=(\d+)\s+V1=(\d+)\s+V2=(\d+)$/);
+   if(!m)return;
+   const adc=m.slice(3).map(Number),type=m[1],desc=m[2];
+   if(adc.some(x=>x>1023))return;
+   let value=0;
+   if(type==='RESISTOR'||type==='CAPACITOR'){
+    const u=desc.match(/^(\d+(?:\.\d+)?)\s+(kOhm|nF)$/);
+    if(!u||u[2]!== (type==='RESISTOR'?'kOhm':'nF')||!(+u[1]>0)||!isFinite(+u[1]))return;
+    value=+u[1];
+   }
+   emit('part',{type,value,adc,desc});
+ };
+}
+const names={DIODE:'Diode-like',RESISTOR:'Resistor',CAPACITOR:'Capacitor',EMPTY:'Empty',UNCERTAIN:'Uncertain'};
+function formatted(p){
+ if(p.type==='DIODE')return p.value.toFixed(2)+' V';
+ return p.value?p.value.toFixed(2)+(p.type==='RESISTOR'?' kΩ':' nF'):names[p.type];
+}
+function partView(p,source){
+ networkLayout(false);comparison=null;lastTable=null;ready=false;
+ const r=p.type==='RESISTOR',c=p.type==='CAPACITOR',open=p.type==='EMPTY';
+ $('status').textContent=source;$('scope').textContent=p.adc.length===8?'IDENTIFY V0.5 · N1 ↔ N2':'AUTOIDENTIFY · N1 ↔ N2';
+ $('title').textContent=names[p.type];$('warning').textContent=r||c||open?'':p.desc+'. Check the part and both leads.';
+ $('value').hidden=false;$('value').textContent=p.value?formatted(p):open?'No response':'Check setup';
+ $('caption').textContent='SINGLE COMPONENT';$('list').innerHTML='<div>Test points<span>E10 ↔ E15</span></div>';
+ $('hint').textContent=r?'The signal stayed steady. The sketch uses the settled voltages at A and B to estimate resistance.':c?'The signal fell between V1 and V2. The sketch times that drop to estimate capacitance.':open?'No measurable response. An open contact or a part outside the detectable range can look empty.':'The sketch could not identify this reading reliably.';
+ $('raw').innerHTML='<tr><th>Settled A</th><th>Settled B</th><th>V1</th><th>V2</th></tr><tr>'+p.adc.map(n=>'<td>'+n+'</td>').join('')+'</tr>';
+ if(p.adc.length===8){
+  $('raw').innerHTML='<tr><th>Drive</th><th>E10</th><th>E15</th></tr>'+['LOW','D2','D3'].map((key,i)=>'<tr><th>'+key+'</th><td>'+p.adc[i*2]+'</td><td>'+p.adc[i*2+1]+'</td></tr>').join('')+'<tr><th>Decay</th><td>V1 · '+p.adc[6]+'</td><td>V2 · '+p.adc[7]+'</td></tr>';
+  if(p.type==='DIODE')return polarityView(p);
+ }
+ const path=r?'M60 146 H180 l10 -16 20 32 20 -32 20 32 20 -32 20 32 10 -16 H420':c?'M60 146 H229 M229 106 V186 M251 106 V186 M251 146 H420':'M60 146 H158 M322 146 H420';
+ const svg=$('diagram');
+ svg.setAttribute('viewBox','0 0 480 290');svg.setAttribute('aria-label',names[p.type]+' between E10 and E15');
+ svg.innerHTML='<path d="'+path+'" stroke="#62e6c3" stroke-width="4" fill="none" stroke-linejoin="round"/><g fill="#62e6c3"><circle cx="60" cy="146" r="8"/><circle cx="420" cy="146" r="8"/></g><g text-anchor="middle" font-family="monospace" fill="#edfafa" font-size="16"><text x="60" y="116">N1</text><text x="420" y="116">N2</text><text x="60" y="182">E10</text><text x="420" y="182">E15</text><text x="240" y="'+(p.value?82:152)+'" font-size="20">'+(p.value?formatted(p):open?'Open':'?')+'</text></g>';
+}
+function polarityView(p){
+ const left=p.anode==='E10',svg=$('diagram');
+ $('warning').textContent='';
+ $('title').textContent='Diode-like response';
+ $('value').textContent='≈ '+formatted(p);
+ $('caption').textContent='POLARITY · FORWARD DROP';
+ $('list').innerHTML='<div>Anode (+)<span>'+p.anode+'</span></div><div>Cathode (−)<span>'+p.cathode+'</span></div>';
+ $('hint').textContent='The signal passed in one direction. The vertical bar marks the cathode. This measurement cannot tell an LED from another diode.';
+ svg.setAttribute('viewBox','0 0 480 290');
+ svg.setAttribute('aria-label','Anode '+p.anode+', cathode '+p.cathode+', estimated forward drop '+formatted(p));
+ svg.innerHTML=`<g fill="#62e6c3"><circle cx="60" cy="147" r="8"/><circle cx="420" cy="147" r="8"/></g>
+ <g stroke="#62e6c3" stroke-width="4" stroke-linejoin="round" transform="translate(240 147) scale(${left?1:-1} 1)">
+ <path d="M-180 0H-26 M26 0H180 M26 -34V34" fill="none"/><path d="M-26 -34L26 0 -26 34Z" fill="#183e42"/></g>
+ <g text-anchor="middle" font-family="monospace" fill="#edfafa" font-size="16">
+ <text x="60" y="118">N1</text><text x="420" y="118">N2</text>
+ <text x="60" y="182">E10</text><text x="420" y="182">E15</text>
+ <text x="240" y="76" font-size="21">Vf ≈ ${formatted(p)}</text>
+ <g fill="#62e6c3" font-size="15"><text x="65" y="211">${left?'Anode +':'Cathode −'}</text>
+ <text x="415" y="211">${left?'Cathode −':'Anode +'}</text></g></g>`;
+}
+
+let previous=null,streak=[],kind='';
+function trackPart(p){
+ const state=$('memory');
+ if(p.type==='UNCERTAIN'){streak=[];state.textContent='Uncertain · comparison paused';return}
+ const differs=(a,b)=>a.type!==b.type||a.anode!==b.anode||Math.abs(a.value-b.value)>.18*Math.max(a.value,b.value);
+ if(streak.some(x=>differs(x,p)))streak=[];
+ streak.push(p);
+ if(streak.length<3){state.textContent='Checking reading · '+streak.length+'/3';return}
+ const mid=[...streak].sort((a,b)=>a.value-b.value)[1];streak.shift();
+ state.textContent='Monitoring · three consistent readings';
+ const label=x=>x.anode?'Diode '+x.anode+' → '+x.cathode+' · '+formatted(x):x.value?names[x.type]+' '+formatted(x):'Empty';
+ if(!previous||differs(previous,mid)){
+  const flip=previous?.anode && mid.anode && previous.anode!==mid.anode;
+  note('N1 ↔ N2 · '+(flip?'Polarity reversed · ':previous?label(previous)+' → ':'Baseline · ')+label(mid),mid.adc);
+  if(mid.anode)Object.assign(events[0],{anode:mid.anode,cathode:mid.cathode,forwardVolts:mid.value});
+  previous=mid;
+ }
+}
+function display(k,v,source,live=false){
+ if(job9&&live){
+   if(k!=='network'||(lastGood&&Date.now()-lastGood>4500))stop9('Study interrupted. Recheck the live signal.');
+   else collect9(v);
+ }
+ if(live&&kind!==k){
+   if(kind)previous=null;
+   kind=k;streak=[];baseline=null;windowScans=[];lastGood=0;
+ }
+ if(!live)$('memory').textContent='Preview · live log paused';
+ if(k==='part'){partView(v,source);if(live)trackPart(v)}
+ else{show(v,source);if(live)remember(v)}
+}
+const captures={"case8": [[[508, 0, 0, 0, 0, 0], [0, 510, 0, 0, 0, 0], [0, 0, 518, 0, 0, 0], [0, 0, 0, 508, 0, 0], [0, 0, 0, 0, 375, 131], [0, 0, 0, 0, 132, 376]], "newpair"], "case9": [[[508, 0, 0, 0, 0, 0], [0, 510, 0, 0, 0, 0], [0, 0, 518, 0, 0, 0], [0, 0, 0, 299, 105, 0], [0, 0, 0, 208, 402, 0], [0, 0, 0, 0, 0, 509]], "mixed"], "case10": [[[252, 140, 65, 22, 6, 2], [140, 202, 94, 32, 10, 5], [68, 98, 207, 71, 23, 12], [22, 32, 69, 188, 62, 32], [14, 21, 45, 123, 261, 139], [7, 10, 23, 66, 140, 311]], "full"], "case11": [[[251, 139, 63, 16, 6, 8], [138, 201, 91, 23, 9, 12], [65, 95, 201, 53, 22, 28], [16, 23, 51, 141, 61, 74], [14, 20, 44, 120, 339, 64], [17, 25, 55, 149, 65, 316]], "full"], "case12": [[[181, 101, 50, 25, 24, 46], [101, 181, 86, 34, 19, 28], [52, 89, 204, 72, 27, 21], [25, 34, 70, 188, 61, 31], [49, 40, 53, 122, 252, 117], [93, 57, 42, 62, 118, 257]], "loop"]};
+for(const [key,[adc,preset]] of Object.entries(captures)){
+ $(key).onclick=()=>{
+   $('preset').value=preset;
+   $('tol').value='10%';
+   $('preset').onchange();
+   display('network',adc,'REPLAY · Recorded bench scan · '+$(key).textContent);
+ };
+}
+for(const k in bench)$(k).onclick=()=>streamParser((type,v)=>display(type,v,'REPLAY · Recorded component test'))(bench[k]);
+for(const k in samples)$(k).onclick=()=>{
+ $('preset').value=({blank:'clear',leadDemo:'star'})[k]||k;
+ $('preset').onchange();
+ display('network',samples[k],k==='blank'?'REPLAY · Recorded empty board':'SIMULATED · Ideal six-node fixture');
+};
+$('parse').onclick=()=>{
+ let ok=false;
+ const read=streamParser((k,v)=>{display(k,v,'PASTED · Last complete reading');ok=true});
+ $('input').value.split('\n').forEach(read);
+ if(ok)document.querySelectorAll('#examples button').forEach(b=>b.setAttribute('aria-pressed','false'));if(!ok)$('status').textContent='No complete reading. Paste one component line or D2–D7 in order. Previous display retained.';
+};
+let reader,stop=false;
+// Compare settled networks only. Conductance here is scaled by 10 kΩ.
+let baseline=null,windowScans=[],events=[],mode='',lastGood=0;
+function resetMemory(kind){
+ mode=kind;baseline=null;windowScans=[];events=[];lastGood=0;
+ $('history').innerHTML='';$('memory').textContent='Waiting for three stable scans';$('save').disabled=true;
+}
+function note(message,values){
+ events.unshift({time:new Date().toISOString(),source:mode,message,adc:values});
+ $('history').innerHTML=events.slice(0,6).map(e=>'<div><small>'+new Date(e.time).toLocaleTimeString()+' · '+e.source+'</small> '+e.message+'</div>').join('');
+ $('save').disabled=false;
+}
+function remember(V){
+ const state=$('memory'),now=Date.now();
+ if(lastGood && now-lastGood>4500){baseline=null;windowScans=[];lastGood=0;note('Scan gap · new baseline required',null)}
+ const single=fit(V);
+ if(!single||single.some(x=>x>10||(x>=.1&&x<10/47))){
+ windowScans=[];state.textContent='Uncertain · comparison paused';return;
+ }
+ lastGood=now;
+ const row=V.flat();
+ if(windowScans.some(s=>s.some((x,i)=>Math.abs(row[i]-x)>4)))windowScans=[];
+ windowScans.push(row);
+ if(windowScans.length<3){state.textContent=(baseline?'Checking change':'Learning baseline')+' · '+windowScans.length+'/3';return}
+ const median=row.map((_,i)=>windowScans.map(s=>s[i]).sort((a,b)=>a-b)[1]);
+ windowScans.shift();
+ const g=fit([0,6,12,18,24,30].map(i=>median.slice(i,i+6)));
+ if(!g||g.some(x=>x>10||(x>=.1&&x<10/47))){state.textContent='Uncertain · comparison paused';return}
+ const settled=[0,6,12,18,24,30].map(i=>median.slice(i,i+6));
+ show(settled,origin);snapshot(settled,origin,true);
+ const current=g.map(x=>x>=10/47?x:0);
+ state.textContent='Monitoring · baseline ready';
+ if(!baseline){baseline=current;note('Baseline saved · '+current.filter(Boolean).length+' equivalent branches',median);return}
+ const changes=[];
+ current.forEach((x,i)=>{
+ const y=baseline[i],diff=x-y;
+ if(Math.abs(diff)<=Math.max(.18,.18*Math.max(x,y)))return;
+ const [a,b]=pairs[i];
+ changes.push({label:'N'+(a+1)+' ↔ N'+(b+1),x,y,diff,r:10/Math.abs(diff)});
+ });
+ if(!changes.length)return;
+ const fmt=g=>g?(10/g).toFixed(3)+' kΩ':'open / below threshold';
+ if(changes.length>1){
+ note('Multiple paths changed · possible move or several edits. '+changes.map(c=>c.label+' '+fmt(c.y)+' → '+fmt(c.x)).join(' · '),median)
+ }else{
+ const {label,x,y,diff,r}=changes[0];
+ const action=!y?'Branch appeared':!x?'Branch disappeared':diff>0?'Possible parallel addition':'Possible parallel removal';
+ note(label+' · '+action+' · '+(r>=1&&r<=47?'≈ '+r.toFixed(2)+' kΩ':'value uncertain')+'<br>'+fmt(y)+' → '+fmt(x),median)
+ }
+ baseline=current;
+}
+$('reset').onclick=()=>{previous=null;streak=[];resetMemory(reader?'LIVE':'OFFLINE')};
+$('save').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:'0.9.1',adcOrder:'8 counts: LOW E10,E15 / D2 E10,E15 / D3 E10,E15 / V1,V2. 4 counts: A B V1 V2. Network: D2 through D7, N1 through N6 per drive',events:[...events].reverse()},null,2)],{type:'application/json'}));
+ a.download='CircuitCore-history.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+let profile9={source:'Recorded v0.8 empty scan',counts:[508,510,518,508,509,509]};
+let job9=null,study9=null;
+function controls9(){
+ const active=!!job9;
+ for(const id of ['preset','tol','edit','parse'])$(id).disabled=active||(id==='parse'&&!!reader);
+ $('run9').textContent=active?'Cancel run':'Run 20 scans';
+ $('cal9').disabled=active;
+ $('download9').disabled=!study9;
+ $('base9').textContent=profile9.source+' · '+profile9.counts.join(' / ');
+}
+function stop9(msg){
+ job9=null;controls9();$('bar9').hidden=true;$('notice9').textContent=msg;
+}
+function start9(empty){
+ if(job9)return stop9('Run cancelled. Any previous completed study is still available.');
+ if(!reader||kind!=='network'||!ready||!origin.startsWith('LIVE')||Date.now()-lastGood>4200||!comparison)
+ return stop9('Connect ScannerV08 and wait for three consistent live scans.');
+ if(!$('editor').hidden)return stop9('Apply or cancel the reference edit first.');
+ if(empty?target.some(Boolean):!target.some(Boolean))return stop9(empty?'Select Empty board first.':'Choose a non-empty reference, such as Closed loop.');
+ job9={empty,frames:[],limit:empty?10:20,reference:$('refname').textContent,targets:target.slice(),profile:profile9,tolerance:parseFloat($('tol').value),start:new Date().toISOString()};
+ controls9();$('bar9').hidden=false;$('bar9').max=job9.limit;$('bar9').value=0;
+ $('notice9').textContent='Waiting for the next live frame. Leave the circuit untouched.';
+}
+$('run9').onclick=()=>start9(false);
+$('cal9').onclick=()=>start9(true);
+const mean9=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function model9(g){
+ return !g||g.some(x=>x>10||(x>=.1&&x<10/47))?null:g.map(x=>x>=10/47?10/x:null);
+}
+function collect9(v){
+ const j=job9;if(!j)return;
+ const f={time:new Date().toISOString(),adc:v};
+ if(j.empty){
+  if(v.some((r,i)=>r.some((x,k)=>k===i?Math.abs(x-512)>35:x>4)))
+   return stop9('Profile rejected. Check for a connected part or abnormal channel. Previous profile retained.');
+ }else{
+  f.standard=model9(fit(v));f.adjusted=model9(fit(v,j.profile.counts));
+ }
+ j.frames.push(f);$('bar9').value=j.frames.length;
+ $('notice9').textContent=(j.empty?'Empty profile':'Live study')+' · '+j.frames.length+' / '+j.limit+' scans';
+ if(j.frames.length<j.limit)return;
+ if(j.empty){
+  const sets=v.map((_,i)=>j.frames.map(r=>r.adc[i][i]).sort((a,b)=>a-b));
+  if(sets.some(a=>a[9]-a[0]>5))return stop9('Unstable empty readings. Previous profile retained.');
+  profile9={source:'Live empty median',counts:sets.map(a=>(a[4]+a[5])/2),frames:j.frames};
+  return stop9('New profile ready for the next study. Previous results keep their original profile.');
+ }
+ finish9(j);
+}
+function filterStudy(j){
+ const names=['single','median3','mean5'],frames=[];
+ const target=j.targets,idx=target.map((t,i)=>t?i:-1).filter(i=>i>=0);
+ for(let i=4;i<j.frames.length;i++){
+  const w=j.frames.slice(i-4,i+1);
+  const reduce=fn=>w[0].adc.map((row,r)=>row.map((_,c)=>fn(w.map(f=>f.adc[r][c]))));
+  const widths=reduce(a=>Math.max(...a)-Math.min(...a));
+  if(widths.flat().some(x=>x>4)||w.some(f=>!f.standard))continue;
+  const fits={single:w[4].standard,median3:model9(fit(reduce(a=>a.slice(-3).sort((x,y)=>x-y)[1]))),mean5:model9(fit(reduce(mean9)))};
+  if(names.every(k=>fits[k]&&idx.every(n=>fits[k][n])))frames.push({endingScan:i+1,...fits});
+ }
+ const summary={};
+ if(frames.length>1)for(const k of names){
+  const rows=idx.map(n=>{
+   const a=frames.map(f=>f[k][n]),m=mean9(a);
+   return {pair:pairLabel(n),meanKOhm:m,sdOhm:1000*Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)),deviationPct:mean9(a.map(x=>100*Math.abs(x/target[n]-1)))};
+  });
+  summary[k]={rows,deviationPct:mean9(rows.map(r=>r.deviationPct))};
+ }
+ return {model:'standard',frames,summary};
+}
+function filterPanel(j){
+ const {frames,summary:s}=j.filterStudy;
+ let h='<small>FILTER COMPARISON · STANDARD MODEL</small><p>'+frames.length+' / 16 paired windows. Each column uses the same ending scans. Windows overlap.</p>';
+ if(!s.single)return h+'<p>Too few stable windows. Check wiring and repeat.</p>';
+ const models=[s.single,s.median3,s.mean5];
+ const line=(name,fn)=>'<tr><th>'+name+'</th>'+models.map(m=>'<td>'+fn(m)+'</td>').join('')+'</tr>';
+ return h+'<div style="overflow:auto"><table><tr><th>Metric</th><th>Single scan</th><th>3-scan median</th><th>5-scan mean</th></tr>'+
+ line('Mean deviation',m=>m.deviationPct.toFixed(3)+'%')+
+ s.single.rows.map((r,i)=>line(r.pair+' SD',m=>m.rows[i].sdOhm.toFixed(1)+' Ω')).join('')+
+ '</table></div><p>Each filter combines ADC counts before fitting. The five-scan mean smooths steady readings and can delay changes. The live diagram keeps its three-scan median. Windows with a count span above four, invalid standard fits or missing target estimates at comparison are excluded.</p>';
+}
+
+function finish9(j){
+ const active=j.targets.map((x,i)=>x?i:-1).filter(i=>i>=0);
+ const valid=j.frames.filter(f=>f.standard&&f.adjusted);
+ const paired=valid.filter(f=>active.every(i=>f.standard[i]&&f.adjusted[i]));
+ const match=a=>a&&a.every((x,i)=>j.targets[i]?x&&Math.abs(x-j.targets[i])<=j.targets[i]*j.tolerance/100:!x);
+ const results={paired:paired.length,valid:valid.length};
+ for(const key of ['standard','adjusted']){
+  const rows=active.map(i=>{
+   const a=paired.map(f=>f[key][i]),m=mean9(a),t=j.targets[i];
+   return {pair:pairLabel(i),targetKOhm:t,meanKOhm:a.length?m:null,
+    sdOhm:a.length>1?1000*Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)):null,
+    meanAbsolutePercent:a.length?mean9(a.map(x=>100*Math.abs(x-t)/t)):null};
+  });
+  results[key]={rows,matchingFrames:j.frames.filter(f=>match(f[key])).length,meanAbsolutePercent:paired.length?mean9(rows.map(r=>r.meanAbsolutePercent)):null};
+ }
+ study9={version:'0.9.1',units:'kΩ unless specified',pairs:pairs.map((_,i)=>pairLabel(i)),...j,results,filterStudy:filterStudy(j)};
+ const fmt=(x,n=3)=>x==null?'—':x.toFixed(n);
+ const card=(key,name)=>'<div>'+name+'<strong>'+fmt(results[key].meanAbsolutePercent,2)+'%</strong>'+results[key].matchingFrames+' / 20 networks match</div>';
+ $('stats9').innerHTML='<small>LAST STUDY · '+j.reference+' · '+j.profile.source+' · '+j.tolerance+'% tolerance</small><p>Mean absolute deviation from nominal across '+paired.length+' paired scans</p><div class="cards9">'+card('standard','Standard')+card('adjusted','Adjusted')+'</div><div style="overflow:auto"><table><tr><th>Pair</th><th>Target kΩ</th><th>Standard kΩ</th><th>Adjusted kΩ</th><th>Standard SD Ω</th><th>Adjusted SD Ω</th></tr>'+
+ results.standard.rows.map((r,i)=>{const a=results.adjusted.rows[i];return '<tr>'+[r.pair,fmt(r.targetKOhm,2),fmt(r.meanKOhm),fmt(a.meanKOhm),fmt(r.sdOhm,1),fmt(a.sdOhm,1)].map(x=>'<td>'+x+'</td>').join('')+'</tr>'}).join('')+'</table></div><p>SD measures scan-to-scan spread. Lower deviation from a nominal value does not establish accuracy. The main diagram uses the standard fit.</p>';
+ $('stats9').insertAdjacentHTML('beforeend',filterPanel(study9));
+ stop9('20 scans complete. '+(20-valid.length)+' invalid pairs of fits, '+(valid.length-paired.length)+' scans missing a target. '+(paired.length<20?'Review exclusions before interpreting results.':'Ready to export.'));
+}
+$('download9').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(study9,null,2)],{type:'application/json'}));
+ a.download='CircuitCore-study.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+controls9();
+resetMemory('OFFLINE');snapshot(null,'',false);
+$('memory').textContent='Choose a replay or connect the board.';
+$('usb').onclick=async()=>{
+ if(reader){stop=true;$('usb').disabled=true;await reader.cancel().catch(()=>{});return}
+ if(!navigator.serial){$('status').textContent='Serial unavailable here. Use desktop Chrome or paste a table.';return}
+ let port,timer,last=Date.now(),end='Disconnected · Display frozen';
+ const button=$('usb');button.disabled=true;
+ try{
+ port=await navigator.serial.requestPort();await port.open({baudRate:115200});reader=port.readable.getReader();stop=false;mode='LIVE';baseline=null;lastGood=0;windowScans=[];streak=[];last=Date.now();document.querySelectorAll('#examples button').forEach(b=>b.setAttribute('aria-pressed','false'));if(!$('compare').hidden){snapshot(null,'',false);$('raw').innerHTML=$('list').innerHTML=$('warning').textContent='';}$('examples').hidden=true;$('memory').textContent='Waiting for a reading';
+ for(let k of [...Object.keys(samples),'parse'])$(k).disabled=true;
+ button.textContent='Disconnect';button.disabled=false;$('status').textContent='Connected · Waiting for serial data. Previous display frozen.';
+ timer=setInterval(()=>{if(Date.now()-last>4500){if(job9)stop9("Study interrupted by a scan gap.");if(!$('compare').hidden){ready=false;compare()}$('memory').textContent=$('status').textContent='No recent complete scan · Display frozen. Check sketch and USB.'}},1000);
+ const read=streamParser((k,v)=>{if(Date.now()-last>4500)streak=[];last=Date.now();display(k,v,'LIVE · '+new Date().toLocaleTimeString(),true)}),decoder=new TextDecoder();let buf='';
+ while(!stop){let {done,value}=await reader.read();if(done)break;buf+=decoder.decode(value,{stream:true});let lines=buf.split('\n');buf=lines.pop().slice(-500);lines.forEach(read)}
+ }catch(e){end=e.name==='NotFoundError'?'No port selected.':'Serial error · Close Serial Monitor and retry. '+e.message}
+ finally{if(job9)stop9("Study interrupted by disconnect.");clearInterval(timer);$('examples').hidden=false;$('memory').textContent='Offline · log paused';if(reader)reader.releaseLock();reader=null;if(port)await port.close().catch(()=>{});$('status').textContent=end;button.textContent='Connect Arduino';button.disabled=false;for(let k of [...Object.keys(samples),'parse'])$(k).disabled=false}
+};
+document.querySelectorAll('#examples button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('#examples button').forEach(b=>b.setAttribute('aria-pressed',b===btn))}));
+</script></html>
