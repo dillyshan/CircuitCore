@@ -1,0 +1,173 @@
+{
+  "version": "0.8",
+  "fixtureKOhm": [
+    10,
+    10,
+    10,
+    10,
+    5.1,
+    5.1
+  ],
+  "source": "LIVE · 12:05:07 AM",
+  "receivedAt": "2026-12-25T05:05:07.384Z",
+  "reference": "Six-node chain",
+  "tolerancePercent": 10,
+  "adc": [
+    [
+      251,
+      139,
+      63,
+      16,
+      6,
+      8
+    ],
+    [
+      138,
+      201,
+      91,
+      23,
+      9,
+      12
+    ],
+    [
+      65,
+      95,
+      201,
+      53,
+      22,
+      28
+    ],
+    [
+      16,
+      23,
+      51,
+      141,
+      61,
+      74
+    ],
+    [
+      14,
+      20,
+      44,
+      120,
+      339,
+      64
+    ],
+    [
+      17,
+      25,
+      55,
+      149,
+      65,
+      316
+    ]
+  ],
+  "results": [
+    {
+      "pair": "N1 ↔ N2",
+      "expectedKOhm": 2.2,
+      "measuredKOhm": 2.1969087462036594,
+      "state": "Match"
+    },
+    {
+      "pair": "N2 ↔ N3",
+      "expectedKOhm": 3.3,
+      "measuredKOhm": 3.3044707345710274,
+      "state": "Match"
+    },
+    {
+      "pair": "N3 ↔ N4",
+      "expectedKOhm": 4.7,
+      "measuredKOhm": 4.730140413344513,
+      "state": "Match"
+    },
+    {
+      "pair": "N4 ↔ N1",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N1 ↔ N3",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N2 ↔ N4",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N5 ↔ N6",
+      "expectedKOhm": 2.2,
+      "measuredKOhm": null,
+      "state": "Missing"
+    },
+    {
+      "pair": "N4 ↔ N5",
+      "expectedKOhm": 3.3,
+      "measuredKOhm": 3.3087140781705173,
+      "state": "Match"
+    },
+    {
+      "pair": "N6 ↔ N1",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N1 ↔ N5",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N2 ↔ N5",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N3 ↔ N5",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N2 ↔ N6",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N3 ↔ N6",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N4 ↔ N6",
+      "expectedKOhm": null,
+      "measuredKOhm": 2.2154643112082026,
+      "state": "Unexpected"
+    }
+  ],
+  "suggestions": [
+    "Check for a 2.2 kΩ resistor between rows 30 and 35 and reseat both leads.",
+    "Inspect rows 25 and 35 for an extra connection or parallel path."
+  ],
+  "wiringGuide": {
+    "shared": 35,
+    "from": 25,
+    "to": 30,
+    "measured": 2.2154643112082026,
+    "target": 2.2,
+    "occupied": false,
+    "replacement": null,
+    "kind": "possible-lead",
+    "title": "Possible misplaced lead on the 2.2 kΩ resistor",
+    "why": "Rows 35 and 25 measure 2.22 kΩ. The reference puts 2.2 kΩ between rows 35 and 30. Verify the resistor bands and trace both leads. Parallel paths can give the same reading."
+  }
+}

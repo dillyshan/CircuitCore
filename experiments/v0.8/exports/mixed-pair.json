@@ -1,0 +1,159 @@
+{
+  "version": "0.8",
+  "fixtureKOhm": [
+    10,
+    10,
+    10,
+    10,
+    5.1,
+    5.1
+  ],
+  "source": "LIVE · 7:31:47 PM",
+  "receivedAt": "2026-12-25T00:31:47.607Z",
+  "reference": "N4 ↔ N5 · 4.7 kΩ",
+  "tolerancePercent": 10,
+  "adc": [
+    [
+      508,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      510,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      518,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      299,
+      105,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      208,
+      402,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      509
+    ]
+  ],
+  "results": [
+    {
+      "pair": "N1 ↔ N2",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N2 ↔ N3",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N3 ↔ N4",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N4 ↔ N1",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N1 ↔ N3",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N2 ↔ N4",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N5 ↔ N6",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N4 ↔ N5",
+      "expectedKOhm": 4.7,
+      "measuredKOhm": 4.622266400749927,
+      "state": "Match"
+    },
+    {
+      "pair": "N6 ↔ N1",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N1 ↔ N5",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N2 ↔ N5",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N3 ↔ N5",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N2 ↔ N6",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N3 ↔ N6",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    },
+    {
+      "pair": "N4 ↔ N6",
+      "expectedKOhm": null,
+      "measuredKOhm": null,
+      "state": "Open"
+    }
+  ],
+  "suggestions": [],
+  "wiringGuide": null
+}
