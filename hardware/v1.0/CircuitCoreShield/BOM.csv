@@ -1,0 +1,10 @@
+Reference,Quantity,Component,Specification,Mounting
+"R1 R2 R4 R5 R7 R8 R10 R11",8,10 kΩ,1% metal film 0.25 W DIN0207 6.3 x 2.5 mm,Top axial 10.16 mm pitch
+"R13 R14 R16 R17",4,5.1 kΩ,1% metal film 0.25 W DIN0207 6.3 x 2.5 mm,Top axial 10.16 mm pitch
+"R3 R6 R9 R12 R15 R18",6,1 kΩ,1% metal film 0.25 W DIN0207 6.3 x 2.5 mm,Top axial 10.16 mm pitch
+J1 J4,2,1x08 male header,2.54 mm pitch straight 0.64 mm square pins for Uno sockets,Bottom long pins down
+J2,1,1x10 male header,2.54 mm pitch straight 0.64 mm square pins for Uno sockets,Bottom long pins down
+J3,1,1x06 male header,2.54 mm pitch straight 0.64 mm square pins for Uno sockets,Bottom long pins down
+J5,1,1x06 female socket,2.54 mm pitch vertical for male jumper leads,Top
+TP1-TP6,0,Exposed test pads,Integrated copper,No purchased parts
+PCB,1,CircuitCore shield Rev B,Proposed 1.6 mm FR4 2 layers 1 oz copper,Confirm fit first
